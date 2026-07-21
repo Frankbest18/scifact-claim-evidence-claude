@@ -1,34 +1,48 @@
 #!/usr/bin/env python
 """
-SciFact claim/evidence classification — lightweight, CPU-only, deterministic baseline.
+SciFact claim/evidence classification — CPU-only, deterministic baseline.
 
 This is the single entrypoint for the experiment_runner stage. It:
 
   1. Loads the read-only gold dataset from datasets/scifact_labelprediction/data.
   2. Builds the binary SUPPORT-vs-CONTRADICT view (primary task) and the full
      3-way view (secondary diagnostic).
-  3. Selects a TF-IDF + linear-model pipeline by stratified k-fold cross-validation
-     on the TRAIN split ONLY (never touching validation), scoring mean macro-F1.
-  4. Refits the winning binary pipeline on the full binary train split and predicts
-     the validation binary subset once; refits a 3-way pipeline on full train and
+  3. PRIMARY (binary, gated) representation: a FIXED frozen sentence-embedding
+     claim/evidence interaction. The claim (text_1 -> u) and the evidence
+     (text_2 -> v) are each encoded INDEPENDENTLY with the frozen, offline-loaded
+     `sentence-transformers/all-MiniLM-L6-v2` encoder (attention-mask mean pooling
+     over the last hidden state, then L2-normalized 384-d vectors); the per-pair
+     feature is the single concatenation [u ; v ; |u - v|] (1152-d). This one
+     construction is NEVER searched/ablated. Only the linear head's C is selected,
+     by stratified GROUP k-fold cross-validation on the TRAIN split ONLY (grouped
+     by claim text; never touching validation).
+  4. SECONDARY (3-way, un-gated diagnostic) representation is UNCHANGED: a TF-IDF +
+     linear pipeline selected by the same train-only grouped CV. Keeping the
+     frozen-embedding change scoped to the gated binary task (decision I42).
+  5. Refits the winning binary head on the full binary train split and predicts the
+     validation binary subset once; refits the 3-way pipeline on full train and
      predicts all validation pairs once.
-  5. Emits the scorer-required artifacts under results/:
+  6. Emits the scorer-required artifacts under results/:
        - results/predictions_binary_val.jsonl   (required; drives the gate)
        - results/metrics.json                    (required; provenance + cross-check)
        - results/predictions_threeway_val.jsonl  (optional; 3-way diagnostic)
        - results/run_meta.json                   (optional; provenance)
-  6. Self-validates: reloads emitted files, asserts exact id-set equality against
+  7. Self-validates: reloads emitted files, asserts exact id-set equality against
      the gold id sets, legal labels, and that binary macro-F1 beats the majority floor.
 
 Contract compliance (scoring/interface.md):
   - Fit on train only; predict on validation. No fitting/tuning on validation.
+    The frozen encoder is a fixed feature extractor (eval mode, no gradient updates,
+    no fine-tuning); encoding validation text is feature extraction, not fitting.
   - Emit exactly one {"id","pred"} per gold validation binary-subset pair (338),
     id set == gold binary id set exactly (no missing/extra/dup).
   - 3-way file covers all validation pairs (3078) with legal labels.
-  - Deterministic: fixed seeds, single-threaded.
-  - No writes under datasets/. No network access at run time.
+  - Deterministic: fixed seeds, single-threaded, fixed id-sorted encode order.
+  - No writes under datasets/. No network access at run time: the encoder is loaded
+    strictly offline from the local HF cache (local_files_only=True, HF_HUB_OFFLINE=1,
+    TRANSFORMERS_OFFLINE=1). No weight download occurs.
 
-Reproduce:
+Reproduce (requires the one-time CPU-only inference runtime: torch + transformers):
     OMP_NUM_THREADS=1 python code/run_experiment.py
 """
 
@@ -85,11 +99,99 @@ THREEWAY_LABELS = ["CONTRADICT", "NOINFO", "SUPPORT"]
 
 SEP = " [SEP] "
 
+# --- Frozen sentence encoder (binary representation) ---------------------------------
+# Exactly one encoder, already present complete in the local HF cache; loaded strictly
+# offline. The sentence_transformers wrapper is broken in this environment (ImportError
+# from `datasets`), so we load via transformers AutoTokenizer/AutoModel directly and
+# mean-pool manually (idea I32).
+ENCODER_ID = "sentence-transformers/all-MiniLM-L6-v2"
+ENCODE_MAX_LEN = 256          # claim/evidence are single sentences; 256 tokens is ample
+ENCODE_BATCH = 32             # fixed batch size -> deterministic batching across runs
+# Bounded regularization grid for the linear head (ONLY thing selected; representation
+# and encoder are fixed).
+BINARY_C_GRID = (0.1, 0.5, 1.0, 5.0)
+
+# Lazily-initialized encoder state (torch module, tokenizer, model).
+_ENC = {}
+
 
 def set_seed(seed: int = SEED) -> None:
     """Set all random seeds for reproducibility."""
     random.seed(seed)
     np.random.seed(seed)
+
+
+# --------------------------------------------------------------------------------------
+# Frozen encoder: offline load + deterministic mean-pooled embeddings
+# --------------------------------------------------------------------------------------
+def load_encoder():
+    """Load the frozen MiniLM encoder once, strictly offline, on CPU in eval mode.
+
+    Uses transformers AutoTokenizer/AutoModel with local_files_only=True (NOT the broken
+    sentence_transformers wrapper; idea I32). Pins torch to a single thread and a fixed
+    seed. No weight download occurs — weights are already in the local HF cache.
+    """
+    import torch
+    from transformers import AutoTokenizer, AutoModel
+
+    torch.manual_seed(SEED)
+    torch.set_num_threads(1)
+    tok = AutoTokenizer.from_pretrained(ENCODER_ID, local_files_only=True)
+    model = AutoModel.from_pretrained(ENCODER_ID, local_files_only=True)
+    model.eval()
+    _ENC["torch"] = torch
+    _ENC["tok"] = tok
+    _ENC["model"] = model
+    # Resolve the concrete snapshot dir for provenance (best-effort).
+    _ENC["snapshot"] = getattr(model.config, "_name_or_path", ENCODER_ID)
+    import transformers
+    _ENC["torch_version"] = torch.__version__
+    _ENC["transformers_version"] = transformers.__version__
+
+
+def encode_unique(texts):
+    """Return {text: np.ndarray(384,)} for the UNIQUE texts.
+
+    Deterministic: unique texts are encoded in a FIXED sorted order with a fixed batch
+    size, under torch.no_grad() in eval mode; attention-mask mean pooling over the last
+    hidden state followed by L2 normalization. Padding does not affect real-token
+    embeddings (masked in both attention and pooling), so results are batching-stable.
+    """
+    torch = _ENC["torch"]
+    tok = _ENC["tok"]
+    model = _ENC["model"]
+    uniq = sorted(set(texts))
+    out_map = {}
+    for i in range(0, len(uniq), ENCODE_BATCH):
+        batch = uniq[i:i + ENCODE_BATCH]
+        enc = tok(batch, padding=True, truncation=True, max_length=ENCODE_MAX_LEN,
+                  return_tensors="pt")
+        with torch.no_grad():
+            hidden = model(**enc).last_hidden_state          # (B, T, 384)
+        mask = enc["attention_mask"].unsqueeze(-1).to(hidden.dtype)  # (B, T, 1)
+        summed = (hidden * mask).sum(dim=1)                  # (B, 384)
+        counts = mask.sum(dim=1).clamp(min=1e-9)             # (B, 1)
+        emb = summed / counts
+        emb = torch.nn.functional.normalize(emb, p=2, dim=1)
+        emb = emb.numpy().astype(np.float64)
+        for t, e in zip(batch, emb):
+            out_map[t] = e
+    return out_map
+
+
+def pair_features(rows, emb_map):
+    """Build the fixed 1152-d interaction matrix [u ; v ; |u - v|] for the given rows.
+
+    u = claim (text_1) embedding, v = evidence (text_2) embedding.
+    """
+    feats = np.empty((len(rows), 3 * 384), dtype=np.float64)
+    for i, r in enumerate(rows):
+        u = emb_map[r["text_1"] or ""]
+        v = emb_map[r["text_2"] or ""]
+        feats[i, :384] = u
+        feats[i, 384:768] = v
+        feats[i, 768:] = np.abs(u - v)
+    return feats
 
 
 # --------------------------------------------------------------------------------------
@@ -281,6 +383,55 @@ def select_model(rows, y, groups, labels_order, task_name, rich):
 
 
 # --------------------------------------------------------------------------------------
+# Binary head selection on frozen-embedding features (TRAIN ONLY, grouped by claim)
+# --------------------------------------------------------------------------------------
+def make_binary_head(C: float) -> LogisticRegression:
+    """The binary linear head: LogisticRegression, balanced, deterministic liblinear."""
+    return LogisticRegression(
+        C=C,
+        class_weight="balanced",
+        solver="liblinear",   # deterministic; well-suited to binary dense features
+        max_iter=2000,
+        random_state=SEED,
+    )
+
+
+def select_binary_C(X, y, groups, C_grid, labels_order):
+    """Select ONLY the head's regularization C by stratified GROUP k-fold CV on TRAIN.
+
+    Grouping by claim text keeps all pairs of one claim in the same fold, so the CV
+    estimate reflects generalization to unseen claims (idea I20). The encoder, pooling,
+    normalization, and the [u;v;|u-v|] interaction are all FIXED — never part of the
+    search. Validation is never involved.
+    """
+    y_arr = np.array(y)
+    groups_arr = np.array(groups)
+    sgkf = StratifiedGroupKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
+    records = []
+    for C in C_grid:
+        scores = []
+        for tr_idx, va_idx in sgkf.split(X, y_arr, groups_arr):
+            clf = make_binary_head(C)
+            clf.fit(X[tr_idx], y_arr[tr_idx])
+            pred = clf.predict(X[va_idx])
+            scores.append(f1_score(y_arr[va_idx], pred, labels=labels_order,
+                                   average="macro", zero_division=0))
+        rec = {
+            "C": C,
+            "cv_macro_f1_mean": float(np.mean(scores)),
+            "cv_macro_f1_std": float(np.std(scores)),
+        }
+        records.append(rec)
+        print(f"  [binary] C={C:<5} CV macro-F1 = {rec['cv_macro_f1_mean']:.4f} "
+              f"± {rec['cv_macro_f1_std']:.4f}")
+    # Deterministic tie-break: highest mean, then lowest std, then smallest C.
+    records.sort(key=lambda r: (-r["cv_macro_f1_mean"], r["cv_macro_f1_std"], r["C"]))
+    best = records[0]
+    print(f"  [binary] BEST -> C={best['C']}  (CV macro-F1 {best['cv_macro_f1_mean']:.4f})")
+    return best, records
+
+
+# --------------------------------------------------------------------------------------
 # Metrics
 # --------------------------------------------------------------------------------------
 def compute_metrics(y_true, y_pred, labels_order):
@@ -342,18 +493,30 @@ def main() -> int:
     assert len(val_ids_all) == 3078
     print(f"3-way   train={len(tr_ids_all)}  val={len(val_ids_all)}")
 
-    # ---- Model selection: BINARY (train-only grouped CV, rich grid) ----
-    print("\n=== Binary model selection (stratified GROUP 5-fold CV on TRAIN only) ===")
-    best_bin, bin_records = select_model(tr_rows_bin, tr_y_bin, tr_g_bin, BINARY_LABELS,
-                                         "binary", rich=True)
+    # ---- BINARY (primary, gated): frozen-embedding [u;v;|u-v|] representation ----
+    print(f"\n=== Loading frozen encoder {ENCODER_ID} (offline, CPU, eval) ===")
+    load_encoder()
+    print(f"  torch {_ENC['torch_version']} | transformers {_ENC['transformers_version']}")
+    # Encode every distinct claim / evidence text ONCE, in fixed sorted order.
+    all_bin_texts = (
+        [r["text_1"] or "" for r in tr_rows_bin] + [r["text_2"] or "" for r in tr_rows_bin]
+        + [r["text_1"] or "" for r in val_rows_bin] + [r["text_2"] or "" for r in val_rows_bin]
+    )
+    print(f"  encoding {len(set(all_bin_texts))} unique texts "
+          f"({len(tr_rows_bin)} train + {len(val_rows_bin)} val pairs) ...")
+    emb_map = encode_unique(all_bin_texts)
+    Xtr_bin = pair_features(tr_rows_bin, emb_map)   # (957, 1152)
+    Xval_bin = pair_features(val_rows_bin, emb_map)  # (338, 1152)
+    print(f"  binary feature matrix: train {Xtr_bin.shape}, val {Xval_bin.shape}")
+
+    print("\n=== Binary head selection (C only; stratified GROUP 5-fold CV on TRAIN) ===")
+    best_bin, bin_records = select_binary_C(Xtr_bin, tr_y_bin, tr_g_bin,
+                                            BINARY_C_GRID, BINARY_LABELS)
 
     # Refit winner on FULL binary train, predict validation ONCE.
-    Xtr = [make_text(r, best_bin["text_mode"]) for r in tr_rows_bin]
-    Xval = [make_text(r, best_bin["text_mode"]) for r in val_rows_bin]
-    pipe_bin = make_pipeline(best_bin["text_mode"], best_bin["vec_kind"], best_bin["clf_kind"],
-                             best_bin["C"], class_weight=best_bin["class_weight"], n_classes=2)
-    pipe_bin.fit(Xtr, tr_y_bin)
-    val_pred_bin = list(pipe_bin.predict(Xval))
+    clf_bin = make_binary_head(best_bin["C"])
+    clf_bin.fit(Xtr_bin, tr_y_bin)
+    val_pred_bin = list(clf_bin.predict(Xval_bin))
     assert all(p in BINARY_LABELS for p in val_pred_bin)
 
     acc_bin, macro_bin, per_class_bin = compute_metrics(val_y_bin, val_pred_bin, BINARY_LABELS)
@@ -411,8 +574,31 @@ def main() -> int:
         "seed": SEED,
         "sklearn_version": sklearn.__version__,
         "model": {
-            "vectorizer": f"TfidfVectorizer[{best_bin['vec_kind']}|{best_bin['text_mode']}]",
-            "classifier": f"{best_bin['clf_kind']}(C={best_bin['C']}, class_weight=balanced)",
+            # PRIMARY (binary, gated): frozen-embedding interaction + linear head.
+            "vectorizer": (
+                f"frozen {ENCODER_ID} mean-pooled+L2 384-d; "
+                f"interaction [u;v;|u-v|] (1152-d)"
+            ),
+            "classifier": (
+                f"LogisticRegression(C={best_bin['C']}, class_weight=balanced, "
+                f"solver=liblinear)"
+            ),
+            # SECONDARY (3-way, un-gated diagnostic): unchanged TF-IDF pipeline (I42).
+            "threeway_vectorizer": f"TfidfVectorizer[{best_all['vec_kind']}|{best_all['text_mode']}]",
+            "threeway_classifier": f"{best_all['clf_kind']}(C={best_all['C']})",
+        },
+        "encoder": {
+            "id": ENCODER_ID,
+            "snapshot": _ENC.get("snapshot", ENCODER_ID),
+            "pooling": "attention-mask mean pooling over last_hidden_state, L2-normalized",
+            "interaction": "[u ; v ; |u - v|] (1152-d)",
+            "offline": True,
+            "local_files_only": True,
+            "fine_tuned": False,
+            "torch_version": _ENC.get("torch_version"),
+            "transformers_version": _ENC.get("transformers_version"),
+            "max_len": ENCODE_MAX_LEN,
+            "batch_size": ENCODE_BATCH,
         },
         # Provenance / context baselines (never the trusted score).
         "context_baselines": {
@@ -420,10 +606,10 @@ def main() -> int:
             "binary_majority_label": maj_label,
         },
         "selection": {
-            "binary_best": best_bin,
+            "binary_best": best_bin,           # {C, cv_macro_f1_mean, cv_macro_f1_std}
             "threeway_best": best_all,
             "cv_folds": N_FOLDS,
-            "binary_grid": bin_records,
+            "binary_C_grid": bin_records,      # frozen-embedding head CV over C
             "threeway_grid": all_records,
         },
     }
@@ -437,6 +623,13 @@ def main() -> int:
         "python_version": sys.version.split()[0],
         "sklearn_version": sklearn.__version__,
         "numpy_version": np.__version__,
+        "torch_version": _ENC.get("torch_version"),
+        "transformers_version": _ENC.get("transformers_version"),
+        "encoder_id": ENCODER_ID,
+        "encoder_offline": True,
+        "encoder_local_files_only": True,
+        "binary_representation": "frozen MiniLM [u ; v ; |u - v|] (1152-d)",
+        "threeway_representation": "TF-IDF + linear (unchanged; un-gated diagnostic)",
         "cpu_only": True,
         "single_threaded": True,
         "entrypoint": "code/run_experiment.py",
