@@ -1,0 +1,23 @@
+{
+  "schema_version": 3,
+  "updated_at": "2026-07-21T08:08:16",
+  "narrative": "",
+  "current_best": "",
+  "crux": "",
+  "hypotheses": [],
+  "experiments": [],
+  "findings": [],
+  "open_questions": [],
+  "decisions": [],
+  "assessments": [],
+  "incidents": [],
+  "panel_layout": [],
+  "sections": {
+    "hitl_cross_attempt_lessons": {
+      "title": "Active Cross-Attempt Lessons",
+      "kind": "bullet_list",
+      "data": [],
+      "updated_at": "2026-07-21T08:08:16"
+    }
+  }
+}
