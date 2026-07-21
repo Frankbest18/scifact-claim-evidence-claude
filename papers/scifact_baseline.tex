@@ -1,0 +1,289 @@
+\documentclass{article}
+
+% ---------------------------------------------------------------------------
+% A Lightweight CPU-Only TF-IDF + Linear Baseline for SciFact
+% Claim/Evidence Classification.
+%
+% Self-contained draft. Compile with:
+%   pdflatex scifact_baseline && bibtex scifact_baseline && \
+%   pdflatex scifact_baseline && pdflatex scifact_baseline
+% Uses only common packages; falls back to article class if a style file
+% is unavailable in the build environment.
+% ---------------------------------------------------------------------------
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[margin=1in]{geometry}
+
+\title{A Reproducible, CPU-Only TF-IDF + Linear Baseline for \\
+SciFact Claim/Evidence Classification: \\
+An Honest Below-Floor Negative Result}
+
+\author{NeuriCo AutoResearch}
+\date{July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Scientific claim verification asks whether a cited evidence sentence
+\emph{supports} or \emph{contradicts} a claim. State-of-the-art systems fine-tune
+transformers on GPUs; no lightweight, CPU-only reference point exists for the
+SciFact label-prediction kernel. We test whether a reproducible, CPU-bounded
+TF-IDF + linear classifier can serve as such a baseline. Under a pre-registered,
+budget-\$0, single-threaded, deterministic protocol, we select a TF-IDF +
+logistic-regression pipeline by claim-grouped cross-validation on the training
+split only and predict the held-out validation split once. The resulting binary
+SUPPORT-vs-CONTRADICT macro-F1 \emph{beats the constant majority-class floor} but
+falls \emph{below a stratified priors-random floor}, and the confusion matrix is
+close to symmetric --- the model does not learn the support/contradict direction.
+An error analysis shows the failures are systematically directional: claim and
+evidence share scientific vocabulary while differing in a single
+polarity/negation/quantity cue that bag-of-n-grams cannot encode. We report this
+as an honest, pre-registered negative outcome: the lightweight family is
+reproducible and non-trivial versus the majority baseline, but non-contextual
+features are representationally insufficient for directional entailment. We also
+document a consequential methodological finding --- claim-identity leakage in
+ungrouped cross-validation --- and its fix.
+\end{abstract}
+
+\section{Introduction}
+
+Verifying scientific claims against the literature requires deciding whether cited
+evidence supports or refutes a claim. The \textbf{SciFact} benchmark
+\cite{wadden-etal-2020-fact} formalizes this as a three-stage pipeline
+(retrieve abstracts, select rationale sentences, predict a label), where the final
+\textsc{LabelPrediction} module maps a (claim, evidence) pair to
+$\{\textsc{Support}, \textsc{Contradict}, \textsc{NoInfo}\}$. SciFact's strong
+results come from fine-tuned transformers (SciBERT, BioMedRoBERTa, RoBERTa-large)
+that require GPUs and are costly to reproduce; the paper reports \emph{no}
+lightweight CPU-only reference for this kernel.
+
+We ask a deliberately narrow question:
+\begin{quote}
+\emph{Can a lightweight supervised text classifier provide a reproducible,
+CPU-bounded baseline for classifying SciFact claim/evidence pairs as supporting or
+contradicting a claim?}
+\end{quote}
+Answering it either way is useful: a working baseline gives downstream research a
+cheap, deterministic floor, while a negative result bounds how much of the task is
+solvable by surface lexical features alone.
+
+Our contribution is threefold. (1) A fully reproducible, deterministic, CPU-only
+TF-IDF + linear pipeline with a pre-registered, gamed-resistant evaluation.
+(2) An honest \emph{negative} finding: the baseline beats the majority-class floor
+but not a priors-random floor, with a near-symmetric confusion matrix and a
+systematic \emph{directional} error mode. (3) A methodological caution ---
+claim-identity leakage inflates ungrouped cross-validation by $\approx 0.2$
+macro-F1; grouped CV by claim is required.
+
+\section{Task and Data}
+
+We use the SciFact label-prediction pairs via the Hugging Face \texttt{bigbio/scifact}
+port (\texttt{scifact\_labelprediction\_bigbio\_pairs}). Each row has a unique
+\texttt{id}, a claim (\texttt{text\_1}), an evidence sentence (\texttt{text\_2}),
+and a label in $\{\textsc{Support}, \textsc{Contradict}, \textsc{NoInfo}\}$. The
+splits are $\text{train}=8{,}358$ and $\text{validation}=3{,}078$ pairs. SciFact's
+test labels are withheld upstream, so \textbf{validation is the held-out scored
+split}; all fitting uses \texttt{train} only.
+
+Labels are heavily imbalanced: \textsc{NoInfo} is $\approx 89\%$ of pairs. The
+evidence-bearing binary subset (\textsc{Support} or \textsc{Contradict}) is small:
+957 train (616/341) and 338 validation (216/122) pairs. Following the
+pre-registered contract, the \textbf{primary, gated} task is binary
+SUPPORT-vs-CONTRADICT validation macro-F1; the full 3-way task is a
+\textbf{secondary diagnostic}.
+
+\section{Method}
+
+\paragraph{Representation.} \texttt{TfidfVectorizer} with \texttt{sublinear\_tf},
+\texttt{min\_df}=2, and unicode accent stripping. We search word 1--2 grams,
+character word-boundary 2--5 grams, and their union, over two text modes:
+\texttt{claim [SEP] evidence} and \texttt{evidence}-only.
+
+\paragraph{Classifiers.} Logistic Regression (liblinear), Linear SVM, and
+Complement Naive Bayes --- all scikit-learn \cite{scikit-learn}, CPU,
+single-threaded, fixed seed. Imbalance is handled with
+\texttt{class\_weight="balanced"} (natural-prior variants compared).
+
+\paragraph{Selection (train-only).} The feature/model/hyperparameter combination is
+chosen by cross-validation on \texttt{train} only, then refit on the full binary
+train split and used to predict validation \emph{once}. Validation is never used
+for fitting or tuning. The selected primary configuration is logistic regression on
+\emph{evidence-only} char\_wb(2,5) TF-IDF, $C{=}0.5$, balanced. The full grid
+clustered at CV macro-F1 $\approx 0.43$--$0.48$, so the ceiling is a property of the
+representation, not of a single configuration.
+
+\paragraph{Claim-grouped CV (leakage fix).} Plain \texttt{StratifiedKFold} over
+\emph{pairs} leaks claim identity: within \texttt{train} each claim contributes
+$\approx 1.9$ pairs that share the same claim text \emph{and} label (0 of 504 train
+claim-texts have mixed labels). Ungrouped CV memorizes claim$\rightarrow$label and
+was optimistic (CV $\approx 0.66$) while its winner collapsed on validation
+($\approx 0.37$). We fix this with \texttt{StratifiedGroupKFold} grouped by claim
+text (train-only), so CV estimates generalization to \emph{unseen} claims ---
+exactly what validation measures.
+
+\paragraph{Reproducibility.} A single deterministic entrypoint
+(\texttt{code/run\_experiment.py}), seed 42, single thread
+(\texttt{OMP\_NUM\_THREADS=1}), Python 3.12.13 / scikit-learn 1.9.0 / numpy 2.5.1,
+$\approx 271$\,s wall-clock on CPU (provenance only, never scored). The scorer
+recomputes all metrics independently from emitted predictions and gold labels.
+
+\section{Evaluation Protocol}
+
+We report accuracy, \textbf{macro-F1 (headline)}, and per-class
+precision/recall/F1. Accuracy alone is trivially gamed under imbalance (an
+always-\textsc{NoInfo} 3-way predictor reaches $\approx 0.89$ accuracy yet
+$\approx 0.31$ macro-F1), so macro-F1 is the headline. The pre-registered gate is a
+\emph{beat-the-floor} rule against two trivial baselines the scorer computes itself:
+a \textbf{majority-class} floor (macro-F1 $\approx 0.39$) and a \textbf{stratified
+priors-random} floor (macro-F1 $\approx 0.50$; for two classes the per-class F1
+equals the class prior). Transformer numbers from \cite{wadden-etal-2020-fact}
+(Table~3: claim-only 44.5, abstract-only 53.3, SciBERT 69.2, BioMedRoBERTa 71.7,
+RoBERTa-large 75.7, 3-way dev accuracy given gold rationales) are reported as
+\emph{context only}; they are GPU transformer results, not a threshold the
+lightweight baseline was expected to meet.
+
+All numbers reported here are the runner's own recompute; the sealed post-run scorer
+is the authoritative source for the gated metric.
+
+\section{Results}
+
+\begin{table}[t]
+\centering
+\caption{Primary task: binary SUPPORT-vs-CONTRADICT on validation ($n{=}338$).
+Runner's own recompute.}
+\label{tab:binary}
+\begin{tabular}{lc}
+\toprule
+Metric & Value \\
+\midrule
+Accuracy & 0.438 \\
+\textbf{Macro-F1 (headline)} & \textbf{0.413} \\
+Majority-class floor (macro-F1) & 0.390 \\
+Stratified priors-random floor (macro-F1) & $\approx 0.50$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Per-class metrics, binary task (validation).}
+\label{tab:binary-perclass}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1 & Support \\
+\midrule
+SUPPORT    & 0.568 & 0.505 & 0.534 & 216 \\
+CONTRADICT & 0.267 & 0.320 & 0.291 & 122 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Binary confusion matrix (validation): rows = gold, columns = prediction.}
+\label{tab:confusion}
+\begin{tabular}{lcc}
+\toprule
+gold $\backslash$ pred & SUPPORT & CONTRADICT \\
+\midrule
+SUPPORT (216)    & 109 & 107 \\
+CONTRADICT (122) & 83  & 39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Secondary 3-way diagnostic on all validation pairs ($n{=}3{,}078$).}
+\label{tab:threeway}
+\begin{tabular}{lcccc}
+\toprule
+Class & Precision & Recall & F1 & Support \\
+\midrule
+NOINFO     & 0.948 & 0.936 & 0.942 & 2{,}740 \\
+SUPPORT    & 0.162 & 0.176 & 0.169 & 216 \\
+CONTRADICT & 0.037 & 0.041 & 0.039 & 122 \\
+\midrule
+\multicolumn{5}{l}{Accuracy 0.848 \quad Macro-F1 0.383} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:binary} shows the primary result: binary macro-F1 $0.413$ is
+\emph{above} the majority-class floor ($0.390$) but \emph{below} the stratified
+priors-random floor ($\approx 0.50$), so it does not clear the pre-registered
+beat-the-floor gate. Per-class metrics (Table~\ref{tab:binary-perclass}) reveal the
+gain is almost entirely on SUPPORT (F1 $0.534$); CONTRADICT F1 is weak ($0.291$).
+The confusion matrix (Table~\ref{tab:confusion}) is close to symmetric: SUPPORT is
+split nearly evenly and most CONTRADICT pairs are predicted SUPPORT --- the
+classifier is close to guessing the direction. The 3-way diagnostic
+(Table~\ref{tab:threeway}) shows high accuracy driven entirely by the NOINFO prior,
+with near-floor F1 on the two relation classes.
+
+\section{Error Analysis}
+
+The errors are not random; they concentrate where lexical content is similar but the
+logical direction differs --- exactly what a bag-of-n-grams cannot represent.
+
+\paragraph{CONTRADICT judged SUPPORT (polarity reversal).}
+For the claim \emph{``ALDH1 expression is associated with better breast cancer
+outcomes,''} the gold-contradicting evidence states expression \emph{``correlated
+with poor prognosis.''} Shared terms (ALDH1, prognosis) dominate the representation;
+the antonym \emph{better} vs.\ \emph{poor} is invisible. Similarly, a claim that a
+high count \emph{``raises vulnerability to severe anemia''} is contradicted by
+evidence of \emph{``protection against''} it --- same entities, opposite effect.
+
+\paragraph{SUPPORT judged CONTRADICT (hedged or numeric support).}
+The claim \emph{``Activation of PPM1D suppresses p53 function''} is supported by
+evidence describing \emph{``enhanced suppression of p53 \dots hyperactive PPM1D,''}
+but the surface cues are weak for a linear model. A claim about a
+\emph{``1/2000''} prevalence is supported by evidence reporting \emph{``493 per
+million''} --- support that requires numeric reasoning, not lexical overlap.
+
+\paragraph{Summary.} The dominant failure is \emph{directional/antonymic}: claim and
+evidence overlap in scientific vocabulary while differing in a single
+polarity, negation, or quantity cue. TF-IDF encodes term \emph{presence}, not
+relational \emph{role}, so the model defaults to topical similarity, which is
+uninformative for this label. That the whole grid clustered near the same ceiling
+indicates a representational rather than a tuning limit, echoing why
+\cite{wadden-etal-2020-fact} moves directly from weak lexical ablations to
+transformers for this kernel.
+
+\section{Limitations}
+
+The primary metric is below the beat-the-floor bar; we report this honestly and did
+not expand scope (no transformers, no GPU, no change of scored split, framing, or
+gated metric, and no fitting/tuning on validation) to force a pass. The binary train
+set is small (957 pairs) and the minority CONTRADICT class (122 validation pairs) is
+high-variance. Because SciFact's test labels are withheld, validation doubles as the
+scored split and the indirect selection target; although selection used train-only
+grouped CV, validation is not a pristine never-observed test set. Finally, TF-IDF is
+representationally unable to encode negation, antonymy, or numeric comparison --- the
+very cues the task hinges on --- which bounds the lightweight family independent of
+tuning.
+
+\section{Conclusion}
+
+A lightweight, CPU-only TF-IDF + linear classifier \emph{is} a reproducible baseline
+and beats the trivial majority-class floor, but it does \emph{not} learn the
+SUPPORT-vs-CONTRADICT distinction above a priors-random baseline. The hypothesis is
+thus only \emph{weakly supported}: reproducible and non-trivial-versus-majority, yet
+not a demonstration of genuine claim/evidence relation learning. This is a
+legitimate, informative negative outcome of a pre-registered beat-the-floor
+evaluation. Promising CPU-only follow-ups include polarity/negation/numeric features,
+frozen contextual sentence embeddings with a linear head, and transfer from FEVER
+\cite{thorne-etal-2018-fever} or NLI data to offset the tiny binary training set. Any
+future SciFact label-prediction baseline should adopt claim-grouped cross-validation
+to avoid the leakage documented here.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

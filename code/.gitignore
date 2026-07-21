@@ -1,5 +1,7 @@
 # Cloned repositories are not committed to git (they have their own history).
-# Keep only this project's documentation.
+# Keep this project's documentation and the experiment entrypoint; the heavy
+# cloned reference repo (allenai_scifact/) stays ignored.
 *
 !.gitignore
 !README.md
+!run_experiment.py

@@ -1,0 +1,15 @@
+{
+  "seed": 42,
+  "python_version": "3.12.13",
+  "sklearn_version": "1.9.0",
+  "numpy_version": "2.5.1",
+  "cpu_only": true,
+  "single_threaded": true,
+  "entrypoint": "code/run_experiment.py",
+  "reproduce_cmd": "OMP_NUM_THREADS=1 python code/run_experiment.py",
+  "wall_clock_seconds": 271.03,
+  "n_train_binary": 957,
+  "n_val_binary": 338,
+  "n_train_threeway": 8358,
+  "n_val_threeway": 3078
+}
