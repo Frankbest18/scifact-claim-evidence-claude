@@ -1,10 +1,20 @@
 {
   "schema_version": 3,
-  "updated_at": "2026-07-21T08:48:49",
-  "narrative": "rule_maker EXECUTION is complete and manager-approved. The worker wrote the four scoring/ artifacts (interface.md public; eval.py, targets.json, rule_maker_log.md sealed). Manager verified the public scoring/interface.md faithfully implements the approved contract: predictions-based gold-recompute runner contract, validation as scored split with train-only fitting, anti-gaming (exact id-set equality, restricted label sets, self-report integrity cross-check, determinism), latency/wall-clock excluded as implementation-only, and correct sealing hygiene (targets/floors/margin not leaked). Finish summary reports gate binary_macro_f1 - max(floors) >= 0.05 (effective PASS ~0.55), PASS/FAIL exit 0 / ERROR exit 1 with no silent pass, and passing self-tests (perfect->PASS, constant->FAIL, contract errors), with no-execute/no-seal honored. Two minor within-autonomy deviations from plan text (integrity cross-check tol 1e-6->0.02; sealed output filename score.json->results.json) do not affect the gate or research meaning. No escalation trigger hit. Next expected event: method/experiment_runner execution — implement the TF-IDF + linear pipeline, fit on train only, emit validation predictions conforming to scoring/interface.md, and clear the beat-the-floor macro-F1 gate.",
+  "updated_at": "2026-07-21T09:42:46",
+  "narrative": "experiment_runner EXECUTION is complete, contract-compliant, and honestly below the beat-the-floor gate (validation binary macro-F1 ~0.413, best config logreg/evidence-only/char_wb/C=0.5; beats majority floor ~0.39 but below stratified floor ~0.50, failing the ~0.55 bar). The manager escalated the finalization choice to the human as an A-level intent decision. The human chose O1: accept the honest below-floor negative result, write REPORT.md + LaTeX framing the hypothesis as reproducible but not demonstrating learning above the priors-random baseline, with NO scope expansion. The manager finalized the worker request as A-level (human_feedback preserved verbatim; worker-facing instructions bound the work to honest reporting only — no O2/O3, no transformers/GPU, no split/metric/framing change, no validation fitting). Worker released to write the report and paper and finish the phase. Runtime still owns the sealed scorer verdict and phase transition.</narrative>\n<parameter name=\"crux\">Whether the honest-negative REPORT.md and LaTeX paper faithfully and completely convey the below-floor result and its limitations without drifting into disallowed scope, and whether runtime's sealed scorer verdict aligns with the runner's self-recompute.",
   "current_best": "",
-  "crux": "",
-  "hypotheses": [],
+  "crux": "Whether the human accepts an honest below-floor negative result (faithful to the approved lightweight-linear scope) or authorizes widening scope to try to force a PASS.",
+  "hypotheses": [
+    {
+      "id": "H_baseline_clears_gate",
+      "statement": "A lightweight CPU-only TF-IDF+linear baseline clears the beat-the-floor binary macro-F1 gate (~0.55) on SciFact SUPPORT-vs-CONTRADICT.",
+      "status": "refuted",
+      "evidence": "Broad train-only grouped-CV search tops out at validation macro-F1 ≈ 0.413 (metrics.json), below the ~0.55 gate though above the majority floor. Consistent with F7. Baseline is reproducible and beats majority floor but does not demonstrate learning above the stratified prior.",
+      "links": [],
+      "author": "",
+      "updated_at": "2026-07-21T09:21:56"
+    }
+  ],
   "experiments": [],
   "findings": [
     {
@@ -134,10 +144,31 @@
       ],
       "author": "hitl_runtime",
       "ts": "2026-07-21T08:40:48"
+    },
+    {
+      "id": "F7",
+      "text": "The train/val split itself is clean (0 claim-text overlap), but WITHIN the training split each SciFact claim contributes ~1.9 evidence pairs (max 11) that share the same claim text AND the same gold label (0 of 504 train claim-texts have mixed labels). Plain StratifiedKFold on pairs leaks claim identity across folds, so CV memorizes claim->label and is wildly optimistic (0.66) relative to generalization to unseen claims, which is exactly what the held-out validation split measures. Fix adopted (train-only, contract-compliant): StratifiedGroupKFold grouping by claim text. Grouped CV is honest (best config ~0.48 CV) and its winner (logreg, evidence-only, char_wb, C=0.5) generalizes better (validation binary macro-F1 ~0.41, beating the majority floor). This changes the runner's model-selection procedure from ungrouped to grouped CV.",
+      "insight": "Running the planned train-only k-fold CV model selection for the binary SUPPORT-vs-CONTRADICT task. Plain StratifiedKFold on pairs gave CV macro-F1 up to 0.66 but the CV-winner collapsed to 0.367 on validation (below the majority floor). Investigated the 0.29 CV->val gap.",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "code/run_experiment.py",
+          "description": "Implements grouped (claim-text) train-only CV to avoid the leakage; core method change."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I20"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T09:07:15"
     }
   ],
   "open_questions": [
-    "Will the downstream experiment_runner (TF-IDF + linear pipeline) emit predictions conforming to scoring/interface.md and clear the beat-the-floor binary macro-F1 gate (effective PASS ~0.55)?"
+    "Will the honest-negative REPORT.md and LaTeX paper be written faithfully (per-class metrics, 3-way diagnostic, F7 leakage fix, no-test-split caveat) and stay within approved scope (no O2/O3 drift)?",
+    "Will runtime's sealed scorer verdict on the emitted predictions align with the runner's self-recomputed binary macro-F1 (~0.413, below the ~0.55 gate)?"
   ],
   "decisions": [
     {
@@ -625,6 +656,287 @@
       "should_engage_reason": "",
       "sequence": null,
       "ts": "2026-07-21T08:48:43"
+    },
+    {
+      "id": "D11",
+      "finding": "F3",
+      "layer": "method",
+      "question": "How should the primary binary SUPPORT-vs-CONTRADICT model and its hyperparameters be selected without touching the scored validation split?",
+      "options": [
+        {
+          "text": "Stratified k-fold cross-validation on TRAIN ONLY over a small candidate grid (TF-IDF word/char n-grams x {LogReg, LinearSVC, ComplementNB}), pick the best by mean CV macro-F1, then refit the winner on the full binary train split and predict validation once",
+          "status": "chosen"
+        },
+        {
+          "text": "Use a single fixed reasonable config (TF-IDF word 1-2grams + LogReg, class_weight balanced) with no model selection at all",
+          "status": "alternative"
+        },
+        {
+          "text": "Carve a held-out dev slice out of train for model selection instead of cross-validation",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Stratified k-fold cross-validation on TRAIN ONLY over a small candidate grid (TF-IDF word/char n-grams x {LogReg, LinearSVC, ComplementNB}), pick the best by mean CV macro-F1, then refit the winner on the full binary train split and predict validation once",
+      "rationale": "Planning the runner: the approved gate is a beat-the-floor binary macro-F1 with an effective PASS bar ~0.55 (I15) on a small binary train set of 957 pairs / 338 val (I6), and the contract forbids fitting/tuning on validation. Must fix HOW the primary binary model + its TF-IDF/hyperparameters are selected so the run is deterministic, contract-compliant, and clears the bar.",
+      "by": "experiment_runner",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/experiment_runner_plan.md",
+          "description": "The plan encodes this train-only CV model-selection procedure as the runner's core method design and its contract-compliance rationale (no fitting/tuning on validation)."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I3"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I6"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I15"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I17"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:50:01"
+    },
+    {
+      "id": "D12",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Is this HITL plan ready for human approval?",
+      "options": [
+        {
+          "text": "Accept current plan as ready for human approval.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback before human approval.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Accept current plan as ready for human approval.",
+      "rationale": "experiment_runner PLAN finish (manager review + required human sign-off) for the SciFact claim/evidence lightweight-baseline hypothesis. The worker wrote plans/experiment_runner_plan.md, a living control artifact in plan mode with no execution or public deliverables yet (only write was the plan file). Manager review confirmed the plan faithfully honors the locked, human-approved evaluation contract: (1) Method fixed to TF-IDF + linear model (LogReg / LinearSVC(class_weight=balanced) / ComplementNB) selected by stratified k-fold cross-validation on TRAIN ONLY over a bounded grid (word/char n-grams x model x claim+evidence-vs-evidence-only text field), pick best mean CV macro-F1, refit winner on full binary train, predict validation once (matches approved model-selection method I17). (2) Contract compliance: required artifacts code/run_experiment.py, results/predictions_binary_val.jsonl (exact 338-id binary SUPPORT-vs-CONTRADICT subset that drives the gate), results/metrics.json (provenance + integrity cross-check only, never the trusted score); optional predictions_threeway_val.jsonl (3078) and run_meta.json; plus REPORT.md and a LaTeX paper draft. (3) Anti-gaming/determinism: exact id-set equality + legal-label restriction assertions before writing, fixed seeds, single-thread, pinned label ordering, repeat-run determinism check; no datasets/ writes; sealed scorer files (eval.py, targets.json, results.json) not opened. (4) Escalation guardrails correct and present: report an honest below-floor result rather than expanding scope (e.g. transformers) to force a PASS; never change the scored split / binary-primary framing / gated metric; never fit or tune on validation; never touch datasets/ or sealed scoring/; no reintroduction of latency/wall-clock as a scored/gated quantity. No section-7 escalation trigger was hit. Manager flagged for human awareness (non-blocking, already mitigated and documented as a report limitation) that with no held-out test split the validation split doubles as scored set and indirect selection target. The plan was presented to the human with a neutral summary; the human approved.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/experiment_runner_plan.md",
+          "description": "Living HITL plan for experiment_runner."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I17"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I18"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:56:10"
+    },
+    {
+      "id": "D13",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Should this HITL plan be approved for execution?",
+      "options": [
+        {
+          "text": "Approve plan.",
+          "status": "chosen"
+        },
+        {
+          "text": "Provide feedback.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Approve plan.",
+      "rationale": "Approve plan.",
+      "by": "human",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/experiment_runner_plan.md",
+          "description": "Living HITL plan for experiment_runner."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I18"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I19"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:56:10"
+    },
+    {
+      "id": "D14",
+      "finding": "F6",
+      "layer": "method",
+      "question": "How should the experiment_runner finalize, given the approved lightweight CPU baseline does not clear the beat-the-floor gate on binary SUPPORT-vs-CONTRADICT?",
+      "options": [
+        {
+          "text": "O1: Accept the honest below-floor result. Keep the emitted, deterministic, contract-compliant artifacts as-is and write REPORT.md + the LaTeX paper framing the hypothesis as only weakly supported (baseline is reproducible and beats the majority-class floor but does NOT demonstrate SUPPORT-vs-CONTRADICT learning above priors-random). No scope expansion (no transformers). This is the plan's pre-registered stance (report honestly rather than expand scope).",
+          "status": "chosen"
+        },
+        {
+          "text": "O2: Before finalizing, try further IN-FAMILY lightweight refinements selected by train-only grouped CV (e.g. additional TF-IDF hyperparameters/min_df/max_features, chi2 feature selection, or train-only decision-threshold calibration) - still CPU-only TF-IDF + linear, still no fitting/tuning on validation. Expected movement is small given the broad search already done, but it exhausts the lightweight family before concluding.",
+          "status": "alternative"
+        },
+        {
+          "text": "O3: Authorize a narrowly-scoped extension beyond the linear family (still CPU-only, still NO large-transformer fine-tuning) - e.g. richer engineered features or a small tree/ensemble - if clearing the gate is deemed important, explicitly accepting that this widens the approved 'lightweight linear baseline' scope.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "O1: Accept the honest below-floor result. Keep the emitted, deterministic, contract-compliant artifacts as-is and write REPORT.md + the LaTeX paper framing the hypothesis as only weakly supported (baseline is reproducible and beats the majority-class floor but does NOT demonstrate SUPPORT-vs-CONTRADICT learning above priors-random). No scope expansion (no transformers). This is the plan's pre-registered stance (report honestly rather than expand scope).",
+      "rationale": "Human selected O1: accept the honest below-floor result. Proceed as follows, keeping all progress: (1) Keep the emitted, deterministic, contract-compliant artifacts exactly as-is (results/predictions_binary_val.jsonl, results/predictions_threeway_val.jsonl, results/metrics.json, results/run_meta.json) - do NOT re-run, re-tune, or alter predictions. (2) Do NOT expand scope: no in-family refinement pass (O2), no extension beyond the linear family (O3), no transformers/GPU, no change to the scored split, binary-primary framing, or gated metric, and no fitting/tuning on validation. (3) Write REPORT.md framing the hypothesis as only weakly supported: the lightweight CPU-only TF-IDF + linear baseline is reproducible and beats the majority-class floor (~0.39) but does NOT demonstrate SUPPORT-vs-CONTRADICT learning above the priors-random (stratified ~0.50) baseline (validation binary macro-F1 ~0.413; SUPPORT F1 0.53, CONTRADICT F1 0.29). Include methodology, per-class precision/recall/F1, the 3-way diagnostic (macro-F1 ~0.38), error analysis on representative misclassifications, and limitations: severe NOINFO imbalance, small binary train set (957), the F7 claim-identity CV-leakage finding and the StratifiedGroupKFold-by-claim fix, and the no-held-out-test-split caveat (validation doubles as scored set and indirect selection target). State plainly that below-floor is an honest, legitimate negative outcome of the pre-registered beat-the-floor gate, not an implementation failure. (4) Write the LaTeX paper draft consistent with the report, reusing references.bib and the Wadden et al. 2020 anchors (report the transformer anchors as context, not as a threshold the lightweight baseline was expected to meet). (5) Update the plan's progress section to record the O1 resolution, then finish the phase. Note: this manager resolution settles only the research/workflow judgment; runtime still owns the sealed scorer verdict and phase transition.",
+      "by": "human",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "results/metrics.json",
+          "description": "Runner's own recomputed metrics (binary macro-F1 ~0.41, per-class, 3-way) + provenance."
+        },
+        {
+          "path": "code/run_experiment.py",
+          "description": "Deterministic entrypoint implementing the grouped-CV lightweight search."
+        },
+        {
+          "path": "results/predictions_binary_val.jsonl",
+          "description": "Gated binary predictions (338 ids == gold subset); scorer recomputes the metric from these."
+        },
+        {
+          "path": "plans/experiment_runner_plan.md",
+          "description": "Updated progress + raised-idea details and options."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I15"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I17"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I19"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I20"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I21"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T09:24:12"
+    },
+    {
+      "id": "D15",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Is this HITL phase ready to accept?",
+      "options": [
+        {
+          "text": "Approve phase.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Approve phase.",
+      "rationale": "experiment_runner EXECUTION finish, O1 (accept honest below-floor negative). Semantic review complete and acceptable; ready for objective scoring. Verified against public artifacts: (1) All scorer-required artifacts exist and are contract-conforming — results/predictions_binary_val.jsonl (338 ids == gold binary subset), results/metrics.json, and code/<entrypoint>.py. The required entrypoint path is the literal string `code/<entrypoint>.py` because scoring/interface.md line 32 froze the rule-maker's `<entrypoint>` placeholder verbatim into the sha256-pinned sealed contract; the worker satisfied the literal path.exists() requirement by creating a genuine runnable file there — a thin deterministic wrapper that delegates via runpy to the canonical code/run_experiment.py. It does not read/modify sealed scoring/ internals or datasets/, and does not alter any emitted prediction. (2) Predictions kept exactly as emitted, deterministic, single-thread, seed=42; no re-run/re-tune, no fitting/tuning on validation, no scope expansion (no O2/O3, no transformers/GPU, scored split and binary-primary framing and gated metric unchanged). (3) REPORT.md and papers/scifact_baseline.tex faithfully frame the result as only weakly supported: reproducible and above the majority-class floor (~0.39) but below the stratified priors-random floor (~0.50), i.e. does not clear the pre-registered beat-the-floor gate. Report includes per-class precision/recall/F1, binary confusion matrix, 3-way diagnostic (acc ~0.85, macro-F1 ~0.38), directional/antonymic error taxonomy, the I20 claim-identity CV-leakage finding + StratifiedGroupKFold-by-claim fix, and the no-held-out-test-split caveat; all numbers marked runner's-own-recompute with the sealed scorer authoritative; transformer anchors reported as context only. Runner self-recompute: binary macro-F1 ~0.413 (SUPPORT F1 0.534, CONTRADICT F1 0.291), best config logreg/evidence-only/char_wb/C=0.5. Scoring will confirm whether the sealed scorer's recomputed binary_macro_f1_above_floor aligns with this self-recompute for the final frontier decision.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "code/<entrypoint>.py",
+          "description": "Required runnable entrypoint at the exact literal contract path; deterministic wrapper delegating to code/run_experiment.py (satisfies the runtime's literal path.exists() check)."
+        },
+        {
+          "path": "code/run_experiment.py",
+          "description": "Canonical deterministic CPU-only implementation that regenerates all artifacts from the read-only gold dataset."
+        },
+        {
+          "path": "results/predictions_binary_val.jsonl",
+          "description": "Primary gated artifact: 338 {id,pred} lines over the validation binary subset; kept exactly as emitted."
+        },
+        {
+          "path": "results/metrics.json",
+          "description": "Runner metrics + full CV grid + provenance (integrity cross-check only); kept as-is."
+        },
+        {
+          "path": "results/predictions_threeway_val.jsonl",
+          "description": "Optional 3-way diagnostic predictions over all 3078 validation pairs; kept as-is."
+        },
+        {
+          "path": "results/run_meta.json",
+          "description": "Provenance: seed, versions, CPU-only confirmation, entrypoint pointer; kept as-is."
+        },
+        {
+          "path": "REPORT.md",
+          "description": "Primary report framing the honest weakly-supported/below-floor result with per-class metrics, confusion matrix, error analysis, and limitations."
+        },
+        {
+          "path": "papers/scifact_baseline.tex",
+          "description": "LaTeX paper draft consistent with the report; compiles cleanly with references.bib."
+        },
+        {
+          "path": "papers/references.bib",
+          "description": "Bibliography (Wadden et al. 2020, FEVER, scikit-learn)."
+        },
+        {
+          "path": "plans/experiment_runner_plan.md",
+          "description": "Living plan; progress updated with the literal-path root cause and the contract-conforming entrypoint fix."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I21"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I22"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T09:42:46"
     }
   ],
   "assessments": [],
@@ -635,7 +947,7 @@
       "title": "Active Cross-Attempt Lessons",
       "kind": "bullet_list",
       "data": [],
-      "updated_at": "2026-07-21T08:48:49"
+      "updated_at": "2026-07-21T09:42:46"
     }
   }
 }
