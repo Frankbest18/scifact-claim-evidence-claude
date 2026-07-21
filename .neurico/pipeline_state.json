@@ -27,8 +27,24 @@
         "rationale_log": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/rule_maker_log.md",
         "hitl_plan": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/plans/rule_maker_plan.md"
       }
+    },
+    "experiment_runner": {
+      "status": "in_progress",
+      "started_at": "2026-07-21T08:48:56.419682",
+      "completed_at": null,
+      "success": null,
+      "outputs": {}
     }
   },
-  "current_stage": null,
-  "completed": false
+  "current_stage": "experiment_runner",
+  "completed": false,
+  "runtime_recovery": {
+    "experiment_runner": {
+      "kind": "pre_experiment_checkpoint",
+      "checkpoint_sha": "899ed13928d3f243f4504dea11234137c2924316",
+      "hitl_snapshot_ref": "refs/neurico/hitl-rollback/858cd2bd323c4598a41cfed83ec4d88f",
+      "hitl_snapshot_commit": "0c5d403884e1ba90a7c7425de80c4b6ac46b52a0",
+      "armed_at": "2026-07-21T08:48:56.416654"
+    }
+  }
 }
