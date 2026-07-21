@@ -29,22 +29,114 @@
       }
     },
     "experiment_runner": {
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-07-21T08:48:56.419682",
-      "completed_at": null,
-      "success": null,
-      "outputs": {}
+      "completed_at": "2026-07-21T09:44:57.076584",
+      "success": true,
+      "outputs": {
+        "success": true,
+        "return_code": 0,
+        "elapsed_time": 1173.483794927597,
+        "log_file": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/logs/hitl/experiment_runner_hitl_plan_recovery_2_claude.log",
+        "transcript_file": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/logs/hitl/experiment_runner_hitl_plan_recovery_2_claude_transcript.jsonl",
+        "background_processes_terminated": false
+      }
+    },
+    "scorer": {
+      "status": "completed",
+      "started_at": "2026-07-21T09:42:50.381088",
+      "completed_at": "2026-07-21T09:42:54.084832",
+      "success": true,
+      "outputs": {
+        "success": true,
+        "return_code": 0,
+        "results": {
+          "properties": {
+            "binary_macro_f1_above_floor": {
+              "value": -0.08747139469219878,
+              "direction": "max",
+              "target": 0.05,
+              "satisfied": false,
+              "gap": -0.13747139469219877
+            }
+          },
+          "overall_satisfied": false,
+          "bottleneck": "binary_macro_f1_above_floor",
+          "eval_meta": {
+            "eval_version": 1,
+            "generated_by": "rule_maker",
+            "verdict": "FAIL",
+            "margin": 0.05,
+            "gated_property": "binary_macro_f1_above_floor",
+            "binary": {
+              "macro_f1": 0.4126792508047995,
+              "accuracy": 0.4378698224852071,
+              "per_class": {
+                "CONTRADICT": {
+                  "precision": 0.2671232876712329,
+                  "recall": 0.319672131147541,
+                  "f1": 0.291044776119403
+                },
+                "SUPPORT": {
+                  "precision": 0.5677083333333334,
+                  "recall": 0.5046296296296297,
+                  "f1": 0.5343137254901961
+                }
+              },
+              "floor_majority": 0.3898916967509025,
+              "floor_stratified": 0.5001506454969983,
+              "best_floor": 0.5001506454969983
+            },
+            "threeway": {
+              "status": "reported",
+              "accuracy": 0.8476283300844705,
+              "macro_f1": 0.3831406604652883,
+              "per_class": {
+                "CONTRADICT": {
+                  "precision": 0.037037037037037035,
+                  "recall": 0.040983606557377046,
+                  "f1": 0.038910505836575876
+                },
+                "NOINFO": {
+                  "precision": 0.947562776957164,
+                  "recall": 0.9364963503649635,
+                  "f1": 0.9419970631424376
+                },
+                "SUPPORT": {
+                  "precision": 0.16170212765957448,
+                  "recall": 0.17592592592592593,
+                  "f1": 0.16851441241685144
+                }
+              }
+            },
+            "self_report_check": {
+              "status": "ok",
+              "reported": 0.4126792508047995,
+              "recomputed": 0.4126792508047995,
+              "delta": 0.0
+            },
+            "gold_counts": {
+              "validation_n": 3078,
+              "binary_subset_n": 338
+            },
+            "stratified_floor_draws": 2000,
+            "stratified_seed": 20200,
+            "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+          }
+        },
+        "results_path": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/results.json",
+        "elapsed_time": 3.3497164249420166,
+        "error": null,
+        "source_checkpoint_sha": "e635be2fede62ade7bf0a66bf89833f9aae7d71c",
+        "scored_checkpoint_sha": "6e6d4fe90d8ea436ef576aa075afaf462adff695",
+        "scoring_ref": "refs/neurico/hitl/scoring/77e07f8a7f1b7b28f7818282c305f301fb5969f3e83fbbf622308c511bf9ab64",
+        "results_sha256": "b008dfc8d09c13c3a361c23b0eb78960d6c63029661c3579be6bb13b8125bb63",
+        "evaluator_manifest_sha256": "471d621e32162fa21cc96b80655a28a81ec7d4fefb5b1bad2c506e0ef7314e06",
+        "isolated": true
+      }
     }
   },
-  "current_stage": "experiment_runner",
-  "completed": false,
-  "runtime_recovery": {
-    "experiment_runner": {
-      "kind": "pre_experiment_checkpoint",
-      "checkpoint_sha": "899ed13928d3f243f4504dea11234137c2924316",
-      "hitl_snapshot_ref": "refs/neurico/hitl-rollback/858cd2bd323c4598a41cfed83ec4d88f",
-      "hitl_snapshot_commit": "0c5d403884e1ba90a7c7425de80c4b6ac46b52a0",
-      "armed_at": "2026-07-21T08:48:56.416654"
-    }
-  }
+  "current_stage": null,
+  "completed": true,
+  "completed_at": "2026-07-21T09:44:57.184387"
 }
