@@ -1,7 +1,7 @@
 {
   "schema_version": 3,
-  "updated_at": "2026-07-21T08:23:44",
-  "narrative": "",
+  "updated_at": "2026-07-21T08:48:49",
+  "narrative": "rule_maker EXECUTION is complete and manager-approved. The worker wrote the four scoring/ artifacts (interface.md public; eval.py, targets.json, rule_maker_log.md sealed). Manager verified the public scoring/interface.md faithfully implements the approved contract: predictions-based gold-recompute runner contract, validation as scored split with train-only fitting, anti-gaming (exact id-set equality, restricted label sets, self-report integrity cross-check, determinism), latency/wall-clock excluded as implementation-only, and correct sealing hygiene (targets/floors/margin not leaked). Finish summary reports gate binary_macro_f1 - max(floors) >= 0.05 (effective PASS ~0.55), PASS/FAIL exit 0 / ERROR exit 1 with no silent pass, and passing self-tests (perfect->PASS, constant->FAIL, contract errors), with no-execute/no-seal honored. Two minor within-autonomy deviations from plan text (integrity cross-check tol 1e-6->0.02; sealed output filename score.json->results.json) do not affect the gate or research meaning. No escalation trigger hit. Next expected event: method/experiment_runner execution — implement the TF-IDF + linear pipeline, fit on train only, emit validation predictions conforming to scoring/interface.md, and clear the beat-the-floor macro-F1 gate.",
   "current_best": "",
   "crux": "",
   "hypotheses": [],
@@ -86,9 +86,59 @@
       ],
       "author": "hitl_runtime",
       "ts": "2026-07-21T08:18:57"
+    },
+    {
+      "id": "F5",
+      "text": "Because NOINFO dominates, accuracy is trivially hackable by a constant classifier: predicting all-NOINFO gives ~0.89 3-way accuracy but macro-F1 ~0.31; predicting all-SUPPORT gives ~0.639 binary accuracy but macro-F1 ~0.39 (CONTRADICT F1=0). Therefore the scoring rule must (a) gate on MACRO-F1, never accuracy, and (b) require the model to EXCEED a computed majority-class AND stratified-random floor by a margin to certify genuine learning. Merely reporting macro-F1 is insufficient; a beat-the-floor gate is required so a constant/degenerate predictor cannot satisfy the rule.",
+      "insight": "Rule-maker planning: translating the verified ~88% NOINFO imbalance (binary subset 957 train / 338 val) into a concrete reward-hacking threat model for the scoring contract before writing scoring/eval.py.",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Sections 3 and 6 encode macro-F1 as the sole gated property and the beat-the-floor anti-gaming gate derived from this imbalance."
+        },
+        {
+          "path": "datasets/scifact_labelprediction/samples/stats.json",
+          "description": "Verified per-split label distribution and binary-subset sizes underlying the constant-predictor macro-F1 estimates."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I9"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T08:27:37"
+    },
+    {
+      "id": "F6",
+      "text": "On the binary subset, the majority-class floor (predict all-SUPPORT) yields macro-F1 ~= 0.39, while the stratified class-prior floor is ~0.50 (mean over 2000 seeded draws, std 0.027) because for a two-class stratified predictor F1 per class equals the class prior, so macro-F1 ~= 0.5 regardless of imbalance. Hence max(floors) is the stratified floor ~0.50, and with the approved MARGIN=0.05 the effective PASS threshold is binary macro-F1 >= ~0.55. This is a genuine non-trivial bar: a TF-IDF+linear model must beat priors-random by 0.05, not merely beat the constant-majority baseline. eval.py computes the stratified floor as the MEAN over 2000 fixed-seed draws (not a single noisy draw) to keep the gate stable and deterministic.",
+      "insight": "Rule-maker execution: computing the two trivial floors on the actual validation binary subset (216 SUPPORT / 122 CONTRADICT, n=338) to make the approved beat-the-floor gate concrete before writing scoring/eval.py.",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "datasets/scifact_labelprediction/samples/stats.json",
+          "description": "Verified per-split label distribution underlying the floor computation."
+        },
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Section 3 beat-the-floor target policy operationalized by these floor values."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I15"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T08:40:48"
     }
   ],
-  "open_questions": [],
+  "open_questions": [
+    "Will the downstream experiment_runner (TF-IDF + linear pipeline) emit predictions conforming to scoring/interface.md and clear the beat-the-floor binary macro-F1 gate (effective PASS ~0.55)?"
+  ],
   "decisions": [
     {
       "id": "D1",
@@ -293,6 +343,288 @@
       "should_engage_reason": "",
       "sequence": null,
       "ts": "2026-07-21T08:23:44"
+    },
+    {
+      "id": "D5",
+      "finding": "F5",
+      "layer": "experiment_design",
+      "question": "What is the runner artifact contract, the primary gated scoring property, and the target policy for scoring/interface.md + scoring/eval.py?",
+      "options": [
+        {
+          "text": "O1: Runner emits VALIDATION PREDICTIONS (jsonl of id,pred); eval.py recomputes metrics from canonical held gold, computes majority+stratified floors, and GATES on binary validation macro-F1 (maximize) with a RELATIVE beat-the-floor target (macro-F1 >= max(floors) + 0.05 margin)",
+          "status": "chosen"
+        },
+        {
+          "text": "O2: Runner self-reports a metrics.json; eval.py only validates its schema and trusts the reported numbers",
+          "status": "alternative"
+        },
+        {
+          "text": "O3: Gate on an ABSOLUTE macro-F1/accuracy threshold (e.g. pegged to the RoBERTa-large anchors) rather than a relative beat-the-floor target",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "O1: Runner emits VALIDATION PREDICTIONS (jsonl of id,pred); eval.py recomputes metrics from canonical held gold, computes majority+stratified floors, and GATES on binary validation macro-F1 (maximize) with a RELATIVE beat-the-floor target (macro-F1 >= max(floors) + 0.05 margin)",
+      "rationale": "Rule-maker planning must fix the runner artifact contract and the scoring rule's target policy: how the experiment reports results, what eval.py trusts, what property is gated, and what threshold defines 'the rule is satisfied' for the lightweight-baseline hypothesis.",
+      "by": "rule_maker",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Sections 3-6 specify the predictions-based gold-recompute contract, P1 binary-macro-F1 gate, the relative beat-the-floor target, and the anti-gaming checks."
+        },
+        {
+          "path": "datasets/scifact_labelprediction/data",
+          "description": "Canonical gold source (validation split) that eval.py loads independently of the runner to recompute the gated metric."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I9"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I3"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I2"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I10"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:27:48"
+    },
+    {
+      "id": "D6",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Is this HITL plan ready for human approval?",
+      "options": [
+        {
+          "text": "Accept current plan as ready for human approval.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback before human approval.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Accept current plan as ready for human approval.",
+      "rationale": "rule_maker PLAN finish (human-approval-required) for the SciFact claim/evidence lightweight-baseline hypothesis. The plan (plans/rule_maker_plan.md) proposed scoring properties P1=binary validation macro-F1 (gated), P2=3-way macro-F1 (reported), P3=accuracy+per-class P/R/F1 (reported), and P4=prediction latency/total wall-clock (feasibility-gated, CPU-only within 7200s). Manager presented a neutral summary and asked the human to approve or give feedback. The human chose to provide feedback with concrete revision instructions: latency and wall-clock must be fully removed from the evaluation contract, leaving only accuracy, macro-F1, and per-class precision/recall/F1 as evaluation criteria; CPU-only and the existing time limit remain as implementation constraints only. This is a scoping revision to the evaluation contract, still in planning; no scoring code has been written yet.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Living HITL plan for rule_maker."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I10"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I11"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:31:38"
+    },
+    {
+      "id": "D7",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Should this HITL plan be approved for execution?",
+      "options": [
+        {
+          "text": "Approve plan.",
+          "status": "alternative"
+        },
+        {
+          "text": "Provide feedback.",
+          "status": "alternative"
+        },
+        {
+          "text": "Provide feedback: remove prediction latency and wall-clock as scoring properties, reported metrics, and feasibility gates. This smoke-test direction should evaluate the baseline only with accuracy, macro-F1, and per-class precision/recall/F1. Keep CPU-only and the existing time limit as implementation constraints, not evaluation criteria.",
+          "status": "chosen"
+        }
+      ],
+      "chosen": "Provide feedback: remove prediction latency and wall-clock as scoring properties, reported metrics, and feasibility gates. This smoke-test direction should evaluate the baseline only with accuracy, macro-F1, and per-class precision/recall/F1. Keep CPU-only and the existing time limit as implementation constraints, not evaluation criteria.",
+      "rationale": "The human reviewed the rule_maker plan and requests one concrete revision before approval. Update plans/rule_maker_plan.md as follows, preserving all other approved content (binary SUPPORT-vs-CONTRADICT primary framing, validation-scored boundary, macro-F1 headline, predictions-based gold-recompute contract, floors, beat-the-floor target with 0.05 margin, ERROR/FAIL/PASS semantics, anti-gaming defenses):\n\n1. Remove prediction latency and total wall-clock as an evaluation criterion entirely. Delete property P4 (latency/wall-clock) from the scoring-properties table in section 3. The evaluation contract must score the baseline ONLY on: accuracy, macro-F1 (binary primary/gated + 3-way secondary/reported), and per-class precision/recall/F1. Latency/wall-clock must NOT appear as a scoring property, a reported evaluation metric, or a feasibility/sanity gate.\n\n2. Because latency is no longer an evaluation metric, remove the latency/wall-clock feasibility-gate language wherever it appears (e.g. the P4 'sanity-gated' text in section 3, and any latency_ok field or latency reporting requirement in the runner contract in section 4 and in the score.json/verdict description in section 5). The runner's metrics.json/run_meta.json may still record wall-clock for provenance/reproducibility, but eval.py must not read, report, or gate on it.\n\n3. Retain CPU-only execution and the existing 7200s time limit as IMPLEMENTATION CONSTRAINTS on the runner (documented as such), not as evaluation criteria and not enforced by scoring/eval.py's verdict. Adjust sections 3, 4, 5, and 7 wording so the CPU-only/time-limit budget is described purely as an execution/implementation constraint.\n\n4. Update the section 7 autonomous-decision list to drop the 'latency reported + feasibility-gated' bullet consistent with the above.\n\nDo not modify or re-log any existing HITL idea record; this feedback is the authoritative correction. Once the plan reflects only accuracy/macro-F1/per-class P/R/F1 as evaluation criteria with CPU-only and the time limit as implementation-only constraints, resubmit the plan for approval.",
+      "by": "human",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Living HITL plan for rule_maker."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I11"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I12"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:31:38"
+    },
+    {
+      "id": "D8",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Is this HITL plan ready for human approval?",
+      "options": [
+        {
+          "text": "Accept current plan as ready for human approval.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback before human approval.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Accept current plan as ready for human approval.",
+      "rationale": "rule_maker PLAN finish (human-approval-required) for the SciFact claim/evidence lightweight-baseline hypothesis. The plan (plans/rule_maker_plan.md) was revised per the human's earlier feedback: prediction latency and total wall-clock were removed entirely from the evaluation contract (property P4 deleted from the §3 scoring-properties table; latency_ok verdict field and runner latency-reporting requirement removed from §3–§5; latency dropped from required metrics.json fields in §4). The evaluation contract now scores ONLY accuracy, macro-F1 (binary primary/gated + 3-way secondary/reported), and per-class precision/recall/F1. CPU-only execution and the 7200s time limit are retained purely as runner implementation constraints (documented in §2–§5, §7), never read, reported, or gated by eval.py's verdict; wall-clock may still be logged for provenance only. The §7 autonomous-decision list and §8 escalation wording were updated so reintroducing latency as a gate/composite is escalation-worthy. All other approved elements are preserved and unchanged: binary SUPPORT-vs-CONTRADICT primary/gated framing with 3-way secondary; validation as the scored split (test labels withheld); predictions-based gold-recompute runner contract; macro-F1 beat-the-floor gate (PASS iff binary macro-F1 ≥ max(majority, stratified floors) + 0.05 margin); exact id-set equality and label-set anti-gaming defenses; distinct ERROR/FAIL/PASS semantics with no silent pass. The manager assessed the revision as complete, internally consistent, and a correct application of the feedback, then presented a neutral summary to the human for an approve/feedback decision. The human approved the plan.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Living HITL plan for rule_maker."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I10"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I13"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:37:45"
+    },
+    {
+      "id": "D9",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Should this HITL plan be approved for execution?",
+      "options": [
+        {
+          "text": "Approve plan.",
+          "status": "chosen"
+        },
+        {
+          "text": "Provide feedback.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Approve plan.",
+      "rationale": "Approve plan.",
+      "by": "human",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Living HITL plan for rule_maker."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I13"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I14"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:37:45"
+    },
+    {
+      "id": "D10",
+      "finding": "F6",
+      "layer": "experiment_design",
+      "question": "Is this HITL phase ready to accept?",
+      "options": [
+        {
+          "text": "Approve phase.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Approve phase.",
+      "rationale": "rule_maker EXECUTION finish (manager-approval only) for the SciFact claim/evidence lightweight-baseline hypothesis. The worker wrote the four evaluation-contract artifacts under scoring/ (interface.md public; eval.py, targets.json, rule_maker_log.md sealed/protected from manager inspection by design). Manager review verified the public scoring/interface.md faithfully implements the human-approved contract: predictions-based gold-recompute runner contract (required results/predictions_binary_val.jsonl drives the gate; optional predictions_threeway_val.jsonl; required results/metrics.json used for provenance + integrity cross-check only, never as trusted score; optional run_meta.json; required code/<entrypoint>.py); validation as the scored split with train-only fitting and read-only gold at datasets/scifact_labelprediction/data; anti-gaming via exact id-set equality, restricted label sets (SUPPORT/CONTRADICT binary blocks NOINFO smuggling), self-report integrity cross-check, and required determinism; latency/wall-clock correctly excluded as an implementation constraint only, never measured or gated; and correct sealing hygiene (numeric target/floors/margin/seeds/scorer internals NOT leaked in the public interface, with explicit instruction not to read the sealed files). The finish summary reports the single gated property binary_macro_f1_above_floor (target 0.05, direction max), majority floor ~0.39 and seeded stratified floor ~0.50 over 2000 fixed-seed draws (effective PASS bar ~0.55 binary macro-F1), gate = binary_macro_f1 - max(floors) >= 0.05, distinct PASS/FAIL (exit 0) / ERROR (exit 1) semantics with no silent pass, and that the required self-tests passed (perfect->PASS, constant-majority->FAIL, id-mismatch/illegal-label->ContractError, deterministic stratified floor) with the no-execute/no-seal constraint honored (results.json not created). No section-8 escalation trigger was hit: binary remained primary, a relative beat-the-floor target (not an absolute transformer-pegged threshold), accuracy not gated, scored split unchanged, no licensing/protected-boundary issue. Two minor implementation-level deviations from the plan text are within autonomous scope and do not change research meaning or the gate: the self-report integrity tolerance (plan 1e-6 -> executed 0.02, a provenance cross-check that never affects the independently recomputed gated value) and the sealed output filename (plan score.json -> executed results.json, the NeuriCo-standard scoring output name referenced consistently in interface.md). Manager approves the execution.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "scoring/interface.md",
+          "description": "Runner artifact contract: exact paths, JSON schemas, id join key, gold source, determinism; the only channel to the execution stage; no targets leaked."
+        },
+        {
+          "path": "scoring/eval.py",
+          "description": "Deterministic per-run scorer: predictions-based gold-recompute, beat-the-floor macro-F1 gate, anti-gaming validation, ERROR/FAIL/PASS semantics, fixed results.json schema."
+        },
+        {
+          "path": "scoring/targets.json",
+          "description": "Numeric target (0.05 margin) and success rule for the single gated property binary_macro_f1_above_floor."
+        },
+        {
+          "path": "scoring/rule_maker_log.md",
+          "description": "Auditable rationale: property selection, target sources, floor values, anti-gaming defenses, and known limitations."
+        },
+        {
+          "path": "plans/rule_maker_plan.md",
+          "description": "Living control artifact updated with the execution-complete progress record."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I15"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I16"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:48:43"
     }
   ],
   "assessments": [],
@@ -303,7 +635,7 @@
       "title": "Active Cross-Attempt Lessons",
       "kind": "bullet_list",
       "data": [],
-      "updated_at": "2026-07-21T08:23:44"
+      "updated_at": "2026-07-21T08:48:49"
     }
   }
 }

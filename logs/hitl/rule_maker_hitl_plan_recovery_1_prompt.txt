@@ -1,0 +1,318 @@
+═══════════════════════════════════════════════════════════════════════════════
+                       RULE MAKER RESEARCH CONTEXT
+═══════════════════════════════════════════════════════════════════════════════
+
+This is the research context for the current plan invocation. The HITL
+phase protocol that follows defines the work permitted in this invocation.
+Do not create or modify evaluator artifacts unless that protocol explicitly
+authorizes execution or review revision work.
+
+RESEARCH IDEA:
+{
+  "idea": {
+    "title": "SciFact Claim Evidence Classification",
+    "domain": "artificial_intelligence",
+    "hypothesis": "Lightweight supervised text classifiers can provide a reproducible\nCPU-bounded baseline for classifying SciFact claim/evidence pairs as\nsupporting or contradicting a scientific claim.\n",
+    "background": {
+      "description": "Scientific claim verification requires deciding whether cited evidence\nsupports or contradicts a claim. This experiment should build a practical,\nreproducible baseline for the SciFact claim/evidence classification task.\n\nFocus on methods that can run on CPU within a modest time budget. Prefer\ninterpretable and fast baselines such as TF-IDF with logistic regression,\nlinear SVM, Naive Bayes, or similarly lightweight scikit-learn models.\nAvoid large transformer fine-tuning unless it is extremely lightweight\nand clearly justified.\n\nThe workspace should contain the code, saved models or configuration,\nexperiment results, analysis, and paper-writing artifacts needed to\nunderstand and reproduce the completed experiment.\n",
+      "papers": [
+        {
+          "url": "https://aclanthology.org/2020.emnlp-main.609/",
+          "description": "SciFact: a dataset and benchmark for scientific claim verification."
+        }
+      ],
+      "datasets": [
+        {
+          "name": "SciFact",
+          "source": "huggingface:bigbio/scifact",
+          "description": "Scientific claim verification dataset. Use the claim/evidence\nlabel-prediction setting if available.\n"
+        }
+      ]
+    },
+    "methodology": {
+      "approach": "CPU-bounded supervised text classification on SciFact claim/evidence\npairs with reproducible train/validation/test evaluation.\n",
+      "steps": [
+        "Load or prepare SciFact claim/evidence label-prediction pairs.",
+        "Create a reproducible split strategy or use the dataset's standard splits.",
+        "Build a simple majority or frequency-based baseline.",
+        "Train at least one lightweight text classification model.",
+        "Evaluate the model with held-out accuracy, macro F1, per-class F1, and runtime.",
+        "Analyze representative errors and limitations.",
+        "Write a concise report or paper from the completed experiment state."
+      ],
+      "baselines": [
+        "Majority-class baseline",
+        "TF-IDF with linear classifier"
+      ],
+      "metrics": [
+        "Accuracy",
+        "Macro F1",
+        "Per-class precision, recall, and F1",
+        "Prediction latency"
+      ]
+    },
+    "constraints": {
+      "compute": "cpu_only",
+      "time_limit": 7200,
+      "budget": 0,
+      "dependencies": [
+        "datasets",
+        "scikit-learn",
+        "pandas",
+        "numpy"
+      ]
+    },
+    "expected_outputs": [
+      {
+        "type": "code",
+        "format": "python",
+        "description": "Reusable experiment code for data loading, training, prediction, and evaluation."
+      },
+      {
+        "type": "metrics",
+        "format": "json",
+        "description": "Held-out classification metrics and runtime measurements."
+      },
+      {
+        "type": "report",
+        "format": "markdown",
+        "description": "Summary of methodology, results, error analysis, and limitations."
+      },
+      {
+        "type": "paper",
+        "format": "latex",
+        "description": "Paper draft describing the experiment and findings."
+      }
+    ],
+    "metadata": {
+      "tags": [
+        "scifact",
+        "claim-verification",
+        "text-classification",
+        "cpu-only"
+      ],
+      "priority": "medium",
+      "estimated_duration": "2 hours",
+      "idea_id": "scifact_claim_evidence_classif_20260721_080805_a278aff1",
+      "created_at": "2026-07-21T08:08:05.174381",
+      "status": "submitted",
+      "local_workspace": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1"
+    },
+    "_runtime_compute_backend": "local"
+  },
+  "_runtime_compute_backend": "local"
+}
+
+WORKSPACE:
+/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1
+
+CURRENT RESOURCE-FINDER OUTPUTS:
+  - literature_review.md: 7331 bytes
+  - resources.md: 5392 bytes
+  - papers/: 4 entries [.gitignore, README.md, pages, wadden2020_scifact_fact_or_fiction.pdf]
+  - datasets/: 3 entries [.gitignore, README.md, scifact_labelprediction]
+  - code/: 3 entries [.gitignore, README.md, allenai_scifact]
+
+═══════════════════════════════════════════════════════════════════════════════
+                         HITL PLAN REVISION MODE
+═══════════════════════════════════════════════════════════════════════════════
+
+You are revising your own `rule_maker` living plan at `plans/rule_maker_plan.md`.
+
+This is plan revision only. Do not perform stage work.
+
+Required behavior:
+1. Read the existing plan and current workspace state.
+2. Preserve useful completed reasoning and progress.
+3. Apply only the manager/human feedback below.
+4. Make the plan concrete enough for another manager review.
+5. Update the progress section to explain what changed.
+
+HITL idea records are immutable history. Apply feedback by revising this living
+plan only. Do not revise, supersede, replace, annotate, or recreate an existing
+idea record, and do not report a C-level idea that merely repeats a
+manager/human decision or the act of applying it. The finalized B/A review idea
+already records that decision.
+
+Manager/human feedback to apply:
+
+The human reviewed the rule_maker plan and requests one concrete revision before approval. Update plans/rule_maker_plan.md as follows, preserving all other approved content (binary SUPPORT-vs-CONTRADICT primary framing, validation-scored boundary, macro-F1 headline, predictions-based gold-recompute contract, floors, beat-the-floor target with 0.05 margin, ERROR/FAIL/PASS semantics, anti-gaming defenses):
+
+1. Remove prediction latency and total wall-clock as an evaluation criterion entirely. Delete property P4 (latency/wall-clock) from the scoring-properties table in section 3. The evaluation contract must score the baseline ONLY on: accuracy, macro-F1 (binary primary/gated + 3-way secondary/reported), and per-class precision/recall/F1. Latency/wall-clock must NOT appear as a scoring property, a reported evaluation metric, or a feasibility/sanity gate.
+
+2. Because latency is no longer an evaluation metric, remove the latency/wall-clock feasibility-gate language wherever it appears (e.g. the P4 'sanity-gated' text in section 3, and any latency_ok field or latency reporting requirement in the runner contract in section 4 and in the score.json/verdict description in section 5). The runner's metrics.json/run_meta.json may still record wall-clock for provenance/reproducibility, but eval.py must not read, report, or gate on it.
+
+3. Retain CPU-only execution and the existing 7200s time limit as IMPLEMENTATION CONSTRAINTS on the runner (documented as such), not as evaluation criteria and not enforced by scoring/eval.py's verdict. Adjust sections 3, 4, 5, and 7 wording so the CPU-only/time-limit budget is described purely as an execution/implementation constraint.
+
+4. Update the section 7 autonomous-decision list to drop the 'latency reported + feasibility-gated' bullet consistent with the above.
+
+Do not modify or re-log any existing HITL idea record; this feedback is the authoritative correction. Once the plan reflects only accuracy/macro-F1/per-class P/R/F1 as evaluation criteria with CPU-only and the time limit as implementation-only constraints, resubmit the plan for approval.
+
+Hard constraints:
+- The only permitted public workspace write in this invocation is
+  `plans/rule_maker_plan.md`.
+- You may read the whiteboard, but you MUST NOT add, clear, or prune tips.
+- Do not modify `planning.md`.
+- Do not modify the approved proposal.
+- Do not perform stage execution work or modify stage output artifacts.
+
+C-Level Idea Reporting
+
+During this HITL invocation, maintain a lightweight logic trail of consequential
+research ideas. This is not bookkeeping. It helps future you, the manager, and
+downstream stages understand which evidence mattered, which choices were made,
+and what those choices depended on.
+
+Record an idea whenever it would change what you or a later worker should do, or
+when it explains why a non-routine choice was made. These records are C-level
+when you can continue autonomously after logging them.
+
+Before making or extending a material idea, run `hitl-view-ideas` when prior
+HITL ideas could inform the judgment. If a prior finalized idea supports the new
+idea, cite it with repeated `--premise I<N>`. Use only idea ids shown by
+`hitl-view-ideas`.
+
+NeuriCo runtime owns HITL state. It supplies only the commands legal for this
+worker invocation. Use `hitl-view-ideas` to read finalized ideas and the
+stage-specific reporting, raising, proposal, or finish command described below.
+Do not inspect or edit runtime state directly, and do not attempt to invoke an
+HITL command that runtime has not supplied.
+
+Good moments to log:
+- after reading a paper and extracting a finding that affects the plan, method,
+  dataset, evaluation, or risk assessment;
+- after discovering a dataset, repository, implementation fact, result, license,
+  access limit, compute limit, or artifact constraint that affects the work;
+- after committing to a search direction, dataset, method, evaluation design,
+  compute/resource choice, or artifact boundary;
+- when new evidence changes, narrows, or contradicts an earlier assumption or
+  premise.
+
+Do not wait until the end of the phase to reconstruct the trail. Log ideas as
+they become clear, then keep working.
+
+
+Rule-maker reminders:
+- log evidence about a metric's validity, a dataset/split constraint, a
+  baseline limitation, determinism, aggregation, or a reward-hacking risk when
+  it changes how the evaluation contract should be interpreted or implemented;
+- log evaluation choices when you select properties, directions, targets,
+  thresholds, split/aggregation rules, required runner artifacts, or an
+  anti-gaming check within the approved plan;
+- raise rather than decide autonomously when a choice would redefine scientific
+  success, invalidate the research claim, or depend on the human's intended
+  tradeoff between competing evaluation goals.
+
+Evidence categories:
+- `paper_finding`
+- `dataset_property`
+- `implementation_fact`
+- `experiment_result`
+- `constraint_or_risk`
+- `other`
+
+Decision categories:
+- `dataset_choice`
+- `search_strategy`
+- `method_choice`
+- `evaluation_choice`
+- `compute_resource_choice`
+- `artifact_boundary_choice`
+- `other`
+
+Evidence idea:
+
+```bash
+hitl-report-idea evidence \
+  --category "dataset_property" \
+  --context "what situation produced this evidence" \
+  --evidence "the evidence idea"
+```
+
+Decision idea:
+
+```bash
+hitl-report-idea decision \
+  --category "search_strategy" \
+  --context "what situation required this decision" \
+  --decision-needed "the question being decided" \
+  --option "one meaningful option considered" \
+  --option "another meaningful option considered" \
+  --decision "the selected option or final decision"
+```
+
+For decision ideas, include every meaningful option you considered using
+repeated `--option`. Do not add filler options. The `--decision` value must
+match one declared option (its exact text or `O<N>`); runtime records the
+selected option id.
+
+Choose exactly one category that best describes the idea. Evidence may be a
+root idea with no premise. Every decision must cite at least one finalized
+premise. Do not invent premise ids.
+
+When a prior finalized idea is relevant, add one premise flag per idea id:
+
+```bash
+  --premise "I3" \
+  --premise "I4"
+```
+
+If a related workspace artifact matters, add one or more artifact pairs:
+
+```bash
+  --artifact "relative/path" "why this artifact matters"
+```
+
+Artifact paths must be POSIX paths relative to the research workspace root.
+
+After the command succeeds, continue the task.
+
+Use this for material autonomous ideas:
+- a non-routine decision that materially affects the proposal, plan, expected
+  artifacts, assumptions, or next steps;
+- evidence that materially changes an assumption, constraint, candidate action,
+  or expected result.
+
+If you are unsure whether to log, ask: would this matter to future you, the
+manager, or a downstream stage? If yes, log it. If it is only a routine command,
+formatting/editing detail, or temporary scratch step, do not log it.
+
+Do not log routine reading, formatting, ordinary commands, minor edits, or
+micro-steps. Do not log the same idea again unless new evidence materially
+changes it. Do not log manager/human feedback, approval, or the act of following
+that feedback as a new C-level idea. Idea records are immutable: never create a
+new C-level record to revise, supersede, restate, or memorialize a manager/human
+decision. Revise the living plan or public artifacts instead; the finalized B/A
+record is the authoritative history of that decision.
+
+
+Current HITL stage for these autonomous ideas: `plan`.
+When you believe this phase is complete:
+1. First, do a full review of your own work and confirm that you have fulfilled
+   the phase task.
+2. Then call `hitl-finish-phase` with a complete `--summary` and one
+   `--artifact "relative/path" "why it matters"` entry for each material
+   artifact, and wait for reviewer feedback.
+3. After receiving the feedback, follow its instruction for the next step.
+
+Run `hitl-finish-phase` directly. Do not pipe, redirect, or truncate its
+output: runtime returns the authoritative phase transition and next-step
+instruction through that command.
+
+Calling `hitl-finish-phase` does not finish this worker session. Keep this
+session alive until the command itself returns its authoritative response. Do
+not start a shell background process, say that runtime will notify you later,
+give a final response, or end this worker session while the request is pending.
+If your session reports that this blocking command was moved into a background
+task, use the task-monitoring facility available in that same session to wait
+for the same task. Keep monitoring until this command returns its authoritative
+response; a background-task notice is not a phase result. Do not run unrelated
+commands while waiting.
+
+If the command prints `HITL_COMMAND_ERROR` or `HITL_ERROR`, follow its printed
+instruction, correct the command, and retry in this same worker session.
+
+For this HITL invocation, these instructions override any completion-marker
+instruction elsewhere in the stage prompt. Do not create or rely on a completion
+marker file. `hitl-finish-phase` is the only completion request recognized by
+runtime.

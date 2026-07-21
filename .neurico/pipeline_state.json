@@ -16,13 +16,19 @@
       }
     },
     "rule_maker": {
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-07-21T08:23:56.562888",
-      "completed_at": null,
-      "success": null,
-      "outputs": {}
+      "completed_at": "2026-07-21T08:48:52.356766",
+      "success": true,
+      "outputs": {
+        "eval_script": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/eval.py",
+        "targets": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/targets.json",
+        "interface": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/interface.md",
+        "rationale_log": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/rule_maker_log.md",
+        "hitl_plan": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/plans/rule_maker_plan.md"
+      }
     }
   },
-  "current_stage": "rule_maker",
+  "current_stage": null,
   "completed": false
 }
