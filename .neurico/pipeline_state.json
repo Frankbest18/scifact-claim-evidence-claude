@@ -2,13 +2,27 @@
   "created_at": "2026-07-21T08:08:16.216976",
   "stages": {
     "resource_finder": {
-      "status": "in_progress",
+      "status": "completed",
       "started_at": "2026-07-21T08:08:16.222803",
+      "completed_at": "2026-07-21T08:23:56.332705",
+      "success": true,
+      "outputs": {
+        "literature_review": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/literature_review.md",
+        "resources_catalog": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/resources.md",
+        "papers_dir": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/papers",
+        "datasets_dir": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/datasets",
+        "code_dir": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/code",
+        "hitl_plan": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/plans/resource_finder_plan.md"
+      }
+    },
+    "rule_maker": {
+      "status": "in_progress",
+      "started_at": "2026-07-21T08:23:56.562888",
       "completed_at": null,
       "success": null,
       "outputs": {}
     }
   },
-  "current_stage": "resource_finder",
+  "current_stage": "rule_maker",
   "completed": false
 }

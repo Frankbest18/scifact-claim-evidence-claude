@@ -1,14 +1,300 @@
 {
   "schema_version": 3,
-  "updated_at": "2026-07-21T08:08:16",
+  "updated_at": "2026-07-21T08:23:44",
   "narrative": "",
   "current_best": "",
   "crux": "",
   "hypotheses": [],
   "experiments": [],
-  "findings": [],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "bigbio/scifact exposes a config 'scifact_labelprediction_bigbio_pairs' (~11.4k claim/rationale pairs) that directly matches the 'claim/evidence pair classification' framing. Labels are 3-way SUPPORT/CONTRADICT/NOINFO at the label-prediction level; evidence is annotated at the rationale/sentence level. This config is the natural primary resource for the hypothesis.",
+      "insight": "Planning-phase verification of the primary dataset huggingface:bigbio/scifact and the anchor paper Wadden et al. 2020 (EMNLP 2020.emnlp-main.609).",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "plans/resource_finder_plan.md",
+          "description": "Records this dataset as the primary resource and its schema/label space in sections 3-5."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I1"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T08:11:19"
+    },
+    {
+      "id": "F2",
+      "text": "SciFact test-split labels are withheld (train 809 / val 300 / test 300 labels hidden), so any reproducible evaluation must score on the validation split rather than test. The dataset license is cc-by-nc-2.0 (non-commercial): fine for research, not commercial use. Combined with budget=0, this pins the method shortlist to CPU-only lightweight classifiers (TF-IDF + linear models via scikit-learn).",
+      "insight": "While confirming the bigbio/scifact dataset card and splits during planning, against the budget=0 CPU-only constraint from the research spec.",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "plans/resource_finder_plan.md",
+          "description": "Sections 6-8 encode the validation-split evaluation boundary, the non-commercial license note, and the CPU-only method shortlist."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I2"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T08:11:25"
+    },
+    {
+      "id": "F3",
+      "text": "Actual pair-level splits are train=8358 / validation=3078 with NO test split (consistent with SciFact's withheld test labels; the 809/300/300 numbers in planning are CLAIM-level, confirmed via scifact_claims_source which has train 809/val 300/test 300). Labels are extremely imbalanced: NOINFO dominates ~88% (train NOINFO 7401 / SUPPORT 616 / CONTRADICT 341; val NOINFO 2740 / SUPPORT 216 / CONTRADICT 122). The binary SUPPORT-vs-CONTRADICT subset (primary framing per I3) is small: train 957 pairs (616 SUP / 341 CON), validation 338 pairs (216 SUP / 122 CON). Schema: text_1=claim, text_2=evidence sentence, label in {SUPPORT,CONTRADICT,NOINFO}. This confirms the validation-split evaluation boundary and makes macro-F1 essential.",
+      "insight": "Execution-stage verification of the primary config scifact_labelprediction_bigbio_pairs by loading it from the HF datasets cache (HF hub is offline in this environment; the three needed configs are cached).",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "datasets/scifact_labelprediction/samples/stats.json",
+          "description": "Records the verified per-split counts, label distribution, and binary-subset sizes."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I6"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T08:18:22"
+    },
+    {
+      "id": "F4",
+      "text": "SciFact's LABELPREDICTION module does exactly the 3-way claim/evidence classification our hypothesis targets: given a claim c and rationale sentences, predict y in {SUPPORTS, REFUTES, NOINFO}. Our lightweight TF-IDF + linear classifier is the classical-ML analogue of this BERT module (the paper itself uses TF-IDF for its AbstractRetrieval step, confirming TF-IDF is an accepted lightweight component). Comparison anchors from Table 3 (3-way label-prediction ACCURACY on the SciFact DEV set, given gold rationales): claim-only 44.5, abstract-only 53.3, SciBERT 69.2, BioMedRoBERTa 71.7, RoBERTa-large trained on SciFact 75.7. NOTE a naming difference: the original paper labels are SUPPORTS/REFUTES/NOINFO, while the bigbio port uses SUPPORT/CONTRADICT/NOINFO (CONTRADICT == REFUTES). Original claim-level label counts: Train 809 (332 SUP/304 NOINFO/173 REF), Dev 300 (124/112/64), Test 300 (100/100/100, labels withheld on the leaderboard).",
+      "insight": "Deep read of the anchor paper Wadden et al. 2020 (EMNLP), sections 2-6, to fix the task definition and baseline comparison anchors for the lightweight CPU baseline.",
+      "kind": "note",
+      "evidence": [
+        {
+          "path": "papers/wadden2020_scifact_fact_or_fiction.pdf",
+          "description": "The anchor paper; Table 3 provides the label-prediction accuracy anchors and the task definition."
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I7"
+        }
+      ],
+      "author": "hitl_runtime",
+      "ts": "2026-07-21T08:18:57"
+    }
+  ],
   "open_questions": [],
-  "decisions": [],
+  "decisions": [
+    {
+      "id": "D1",
+      "finding": "F1",
+      "layer": "experiment_design",
+      "question": "How should the classification task be framed for the primary reported result?",
+      "options": [
+        {
+          "text": "Binary SUPPORT-vs-CONTRADICT on evidence-bearing pairs as primary; report full 3-way (incl. NOINFO) as a secondary comparison",
+          "status": "chosen"
+        },
+        {
+          "text": "Full 3-way SUPPORT/CONTRADICT/NOINFO label prediction as the primary reported task",
+          "status": "alternative"
+        },
+        {
+          "text": "Binary only, drop the 3-way framing entirely",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Binary SUPPORT-vs-CONTRADICT on evidence-bearing pairs as primary; report full 3-way (incl. NOINFO) as a secondary comparison",
+      "rationale": "The hypothesis frames the task as classifying pairs 'as supporting or contradicting' (binary), but the SciFact label-prediction task is natively 3-way (SUPPORT/CONTRADICT/NOINFO) per I1. Planning must lock how the task is operationalized before execution.",
+      "by": "resource_finder",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/resource_finder_plan.md",
+          "description": "Section 6 records this framing as the autonomous default; section 7 flags 3-way-primary as a manager-confirmable alternative since it touches evaluation meaning."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I1"
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I2"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I3"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:11:36"
+    },
+    {
+      "id": "D2",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Is this HITL plan ready for human approval?",
+      "options": [
+        {
+          "text": "Accept current plan as ready for human approval.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback before human approval.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Accept current plan as ready for human approval.",
+      "rationale": "resource_finder plan (plans/resource_finder_plan.md) for the SciFact claim/evidence classification research. The plan verifies the anchor paper (Wadden et al. 2020, EMNLP) and the primary dataset (huggingface bigbio/scifact, config scifact_labelprediction_bigbio_pairs, ~11.4k claim/rationale pairs, 3-way SUPPORT/CONTRADICT/NOINFO, splits train 809 / val 300 / test 300 with test labels withheld, license cc-by-nc-2.0). It fixes the evaluation boundary to the validation split, shortlists CPU-only lightweight methods (TF-IDF + Logistic Regression / Linear SVM primary, Naive Bayes secondary) to satisfy budget=0, pins macro-F1 + per-class metrics + accuracy, and adopts binary SUPPORT-vs-CONTRADICT as the primary reported task with full 3-way as secondary. It enumerates autonomous C-level decision criteria, escalation criteria (notably confirmation if 3-way should be the primary reported task), and risks/stop conditions (including fallback to the original SciFact release if the bigbio config lacks usable labels). Three C-level ideas logged. Planning is complete; execution deferred. This finish required human plan approval per stage policy.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/resource_finder_plan.md",
+          "description": "Living HITL plan for resource_finder."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I3"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I4"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:16:34"
+    },
+    {
+      "id": "D3",
+      "finding": "global",
+      "layer": "experiment_design",
+      "question": "Should this HITL plan be approved for execution?",
+      "options": [
+        {
+          "text": "Approve plan.",
+          "status": "chosen"
+        },
+        {
+          "text": "Provide feedback.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Approve plan.",
+      "rationale": "Approve plan.",
+      "by": "human",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "plans/resource_finder_plan.md",
+          "description": "Living HITL plan for resource_finder."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I4"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I5"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:16:34"
+    },
+    {
+      "id": "D4",
+      "finding": "F4",
+      "layer": "experiment_design",
+      "question": "Is this HITL phase ready to accept?",
+      "options": [
+        {
+          "text": "Approve phase.",
+          "status": "chosen"
+        },
+        {
+          "text": "Return feedback.",
+          "status": "alternative"
+        }
+      ],
+      "chosen": "Approve phase.",
+      "rationale": "resource_finder EXECUTION finish for the SciFact claim/evidence classification research. Verified against workspace artifacts: (1) primary dataset materialized at datasets/scifact_labelprediction/data/ with train/ and validation/ splits + dataset_dict.json (HF save_to_disk format, reloadable via load_from_disk); (2) datasets/scifact_labelprediction/samples/stats.json confirms pair-level counts train 8358 (NOINFO 7401 / SUPPORT 616 / CONTRADICT 341) and validation 3078 (NOINFO 2740 / SUPPORT 216 / CONTRADICT 122), binary SUP-vs-CON subset 957 train / 338 val; (3) resources.md, literature_review.md, datasets/README.md, papers/wadden2020_...pdf, code/README.md (allenai/scifact reference-only, not run), references.bib, pyproject.toml + uv.lock all present and mutually consistent. Schema text_1=claim, text_2=evidence, label in {SUPPORT,CONTRADICT,NOINFO}. The key correction vs planning (the 809/300/300 figures are claim-level; the pair-level primary config has no test split because SciFact test labels are withheld, so validation is the scored split) was handled within the plan's documented stop conditions and logged as ideas I6/I7, not as an escalation trigger. Evaluation boundary (validation-scored), task framing (binary SUPPORT-vs-CONTRADICT primary, 3-way secondary), method shortlist (TF-IDF + LogReg/LinearSVC primary, NB secondary, trivial floors), and metrics (macro-F1 headline + per-class + accuracy) all match the human-approved plan. Environment is isolated CPU-only (uv venv, scikit-learn 1.9.0), satisfying budget=0. No plan section-7 escalation triggers were hit.",
+      "by": "manager",
+      "author": "hitl_runtime",
+      "evidence": [
+        {
+          "path": "resources.md",
+          "description": "Primary catalog: dataset access/schema/splits/license, method shortlist, metrics, and experiment recommendations for the downstream stage."
+        },
+        {
+          "path": "literature_review.md",
+          "description": "Synthesis of the anchor paper: task definition, baseline anchors, metrics, and gap that the lightweight CPU baseline fills."
+        },
+        {
+          "path": "datasets/README.md",
+          "description": "Dataset card + download/re-materialize instructions and the binary-task construction snippet; the scored split is validation."
+        },
+        {
+          "path": "datasets/scifact_labelprediction/data",
+          "description": "Materialized primary dataset (save_to_disk); reload with load_from_disk. Git-excluded."
+        },
+        {
+          "path": "datasets/scifact_labelprediction/samples/stats.json",
+          "description": "Verified per-split counts, label distribution, and binary-subset sizes (idea I6)."
+        },
+        {
+          "path": "papers/wadden2020_scifact_fact_or_fiction.pdf",
+          "description": "Anchor paper (EMNLP 2020); task definition and Table 3 accuracy anchors (idea I7)."
+        },
+        {
+          "path": "code/README.md",
+          "description": "Documents allenai/scifact as reference-only and why the CPU-only baseline diverges from VERISCI."
+        },
+        {
+          "path": "references.bib",
+          "description": "Anchor-paper BibTeX seed for downstream paper writing."
+        },
+        {
+          "path": "plans/resource_finder_plan.md",
+          "description": "Living control artifact with the current execution progress log."
+        },
+        {
+          "source": "hitl_idea",
+          "idea_id": "I7"
+        }
+      ],
+      "links": [
+        {
+          "source": "hitl_idea",
+          "idea_id": "I8"
+        }
+      ],
+      "importance": "",
+      "should_engage": null,
+      "should_engage_reason": "",
+      "sequence": null,
+      "ts": "2026-07-21T08:23:44"
+    }
+  ],
   "assessments": [],
   "incidents": [],
   "panel_layout": [],
@@ -17,7 +303,7 @@
       "title": "Active Cross-Attempt Lessons",
       "kind": "bullet_list",
       "data": [],
-      "updated_at": "2026-07-21T08:08:16"
+      "updated_at": "2026-07-21T08:23:44"
     }
   }
 }

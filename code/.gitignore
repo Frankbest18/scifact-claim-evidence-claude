@@ -1,0 +1,5 @@
+# Cloned repositories are not committed to git (they have their own history).
+# Keep only this project's documentation.
+*
+!.gitignore
+!README.md

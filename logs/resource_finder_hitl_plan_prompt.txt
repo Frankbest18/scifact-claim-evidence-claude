@@ -1,0 +1,236 @@
+═══════════════════════════════════════════════════════════════════════════════
+                         RESEARCH TOPIC SPECIFICATION
+═══════════════════════════════════════════════════════════════════════════════
+
+RESEARCH TITLE:
+SciFact Claim Evidence Classification
+
+RESEARCH HYPOTHESIS:
+Lightweight supervised text classifiers can provide a reproducible
+CPU-bounded baseline for classifying SciFact claim/evidence pairs as
+supporting or contradicting a scientific claim.
+
+
+RESEARCH DOMAIN:
+artificial_intelligence
+
+BACKGROUND INFORMATION:
+
+Relevant papers mentioned:
+- Unknown (https://aclanthology.org/2020.emnlp-main.609/)
+
+Relevant datasets mentioned:
+- SciFact (from: huggingface:bigbio/scifact)
+
+CONSTRAINTS AND REQUIREMENTS:
+Budget: 0
+
+===============================================================================
+
+═══════════════════════════════════════════════════════════════════════════════
+                    RESOURCE FINDER RESEARCH CONTEXT
+═══════════════════════════════════════════════════════════════════════════════
+
+This is the research context for the current `plan` invocation.
+The HITL phase protocol that follows defines the work permitted in this
+invocation. Treat repository, dataset, and paper references below as research
+context; do not perform execution work unless the phase protocol explicitly
+authorizes it.
+
+═══════════════════════════════════════════════════════════════════════════════
+                         HITL PLAN MODE
+═══════════════════════════════════════════════════════════════════════════════
+
+You are the stage worker for `resource_finder`. This invocation is only for
+planning. The output is a living control artifact, not a final report.
+
+Write or update `plans/resource_finder_plan.md`. The plan must be concrete enough that a manager
+can decide whether execution should begin.
+
+Required plan content:
+- goal and scope for this stage
+- current workspace state and assumptions
+- intended artifacts to create or update
+- step-by-step execution plan
+- decision/evidence criteria for ideas that can be handled autonomously
+- escalation criteria for ideas that require manager or human feedback,
+  only when the worker cannot proceed within the approved plan without changing
+  research scope, evaluation meaning, protected artifact boundaries, substantial
+  budget/risk, access or licensing assumptions, or another choice that genuinely
+  depends on human intent
+- known risks, gaps, and stop conditions
+- current progress section, initially marking planning as complete
+
+Before requesting plan review, report at least one material C-level evidence or
+decision idea created while planning. This gives the manager's plan decision a
+real finalized premise; do not invent a routine idea just to satisfy the rule.
+
+Hard constraints:
+- The only permitted public workspace write in this invocation is
+  `plans/resource_finder_plan.md`.
+- You may read the whiteboard, but you MUST NOT add, clear, or prune tips.
+- Do not modify `planning.md`.
+- Do not modify the approved proposal.
+- Do not perform stage execution work or write stage deliverables in planning
+  mode.
+
+C-Level Idea Reporting
+
+During this HITL invocation, maintain a lightweight logic trail of consequential
+research ideas. This is not bookkeeping. It helps future you, the manager, and
+downstream stages understand which evidence mattered, which choices were made,
+and what those choices depended on.
+
+Record an idea whenever it would change what you or a later worker should do, or
+when it explains why a non-routine choice was made. These records are C-level
+when you can continue autonomously after logging them.
+
+Before making or extending a material idea, run `hitl-view-ideas` when prior
+HITL ideas could inform the judgment. If a prior finalized idea supports the new
+idea, cite it with repeated `--premise I<N>`. Use only idea ids shown by
+`hitl-view-ideas`.
+
+NeuriCo runtime owns HITL state. It supplies only the commands legal for this
+worker invocation. Use `hitl-view-ideas` to read finalized ideas and the
+stage-specific reporting, raising, proposal, or finish command described below.
+Do not inspect or edit runtime state directly, and do not attempt to invoke an
+HITL command that runtime has not supplied.
+
+Good moments to log:
+- after reading a paper and extracting a finding that affects the plan, method,
+  dataset, evaluation, or risk assessment;
+- after discovering a dataset, repository, implementation fact, result, license,
+  access limit, compute limit, or artifact constraint that affects the work;
+- after committing to a search direction, dataset, method, evaluation design,
+  compute/resource choice, or artifact boundary;
+- when new evidence changes, narrows, or contradicts an earlier assumption or
+  premise.
+
+Do not wait until the end of the phase to reconstruct the trail. Log ideas as
+they become clear, then keep working.
+
+
+Resource-finder reminders:
+- log paper findings that shape the research direction, benchmark choice,
+  method shortlist, or risk assessment;
+- log dataset, repository, benchmark, or baseline choices when you decide what
+  should be included, excluded, primary, secondary, or only mentioned with
+  caveats;
+- log search-strategy changes when early results narrow, broaden, or redirect
+  the resource search.
+
+Evidence categories:
+- `paper_finding`
+- `dataset_property`
+- `implementation_fact`
+- `experiment_result`
+- `constraint_or_risk`
+- `other`
+
+Decision categories:
+- `dataset_choice`
+- `search_strategy`
+- `method_choice`
+- `evaluation_choice`
+- `compute_resource_choice`
+- `artifact_boundary_choice`
+- `other`
+
+Evidence idea:
+
+```bash
+hitl-report-idea evidence \
+  --category "dataset_property" \
+  --context "what situation produced this evidence" \
+  --evidence "the evidence idea"
+```
+
+Decision idea:
+
+```bash
+hitl-report-idea decision \
+  --category "search_strategy" \
+  --context "what situation required this decision" \
+  --decision-needed "the question being decided" \
+  --option "one meaningful option considered" \
+  --option "another meaningful option considered" \
+  --decision "the selected option or final decision"
+```
+
+For decision ideas, include every meaningful option you considered using
+repeated `--option`. Do not add filler options. The `--decision` value must
+match one declared option (its exact text or `O<N>`); runtime records the
+selected option id.
+
+Choose exactly one category that best describes the idea. Evidence may be a
+root idea with no premise. Every decision must cite at least one finalized
+premise. Do not invent premise ids.
+
+When a prior finalized idea is relevant, add one premise flag per idea id:
+
+```bash
+  --premise "I3" \
+  --premise "I4"
+```
+
+If a related workspace artifact matters, add one or more artifact pairs:
+
+```bash
+  --artifact "relative/path" "why this artifact matters"
+```
+
+Artifact paths must be POSIX paths relative to the research workspace root.
+
+After the command succeeds, continue the task.
+
+Use this for material autonomous ideas:
+- a non-routine decision that materially affects the proposal, plan, expected
+  artifacts, assumptions, or next steps;
+- evidence that materially changes an assumption, constraint, candidate action,
+  or expected result.
+
+If you are unsure whether to log, ask: would this matter to future you, the
+manager, or a downstream stage? If yes, log it. If it is only a routine command,
+formatting/editing detail, or temporary scratch step, do not log it.
+
+Do not log routine reading, formatting, ordinary commands, minor edits, or
+micro-steps. Do not log the same idea again unless new evidence materially
+changes it. Do not log manager/human feedback, approval, or the act of following
+that feedback as a new C-level idea. Idea records are immutable: never create a
+new C-level record to revise, supersede, restate, or memorialize a manager/human
+decision. Revise the living plan or public artifacts instead; the finalized B/A
+record is the authoritative history of that decision.
+
+
+Current HITL stage for these autonomous ideas: `plan`.
+When you believe this phase is complete:
+1. First, do a full review of your own work and confirm that you have fulfilled
+   the phase task.
+2. Then call `hitl-finish-phase` with a complete `--summary` and one
+   `--artifact "relative/path" "why it matters"` entry for each material
+   artifact, and wait for reviewer feedback.
+3. After receiving the feedback, follow its instruction for the next step.
+
+Run `hitl-finish-phase` directly. Do not pipe, redirect, or truncate its
+output: runtime returns the authoritative phase transition and next-step
+instruction through that command.
+
+Calling `hitl-finish-phase` does not finish this worker session. Keep this
+session alive until the command itself returns its authoritative response. Do
+not start a shell background process, say that runtime will notify you later,
+give a final response, or end this worker session while the request is pending.
+If your session reports that this blocking command was moved into a background
+task, use the task-monitoring facility available in that same session to wait
+for the same task. Keep monitoring until this command returns its authoritative
+response; a background-task notice is not a phase result. Do not run unrelated
+commands while waiting.
+
+If the command prints `HITL_COMMAND_ERROR` or `HITL_ERROR`, follow its printed
+instruction, correct the command, and retry in this same worker session.
+
+For this HITL invocation, these instructions override any completion-marker
+instruction elsewhere in the stage prompt. Do not create or rely on a completion
+marker file. `hitl-finish-phase` is the only completion request recognized by
+runtime.
+The manager will review this plan. If it is good enough,
+the human will approve or provide feedback before execution starts.
