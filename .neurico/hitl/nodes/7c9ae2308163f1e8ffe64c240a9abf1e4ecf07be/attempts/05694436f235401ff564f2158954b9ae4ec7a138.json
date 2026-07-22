@@ -1,0 +1,166 @@
+{
+  "attempt_id": "attempt_1",
+  "node_sha": "05694436f235401ff564f2158954b9ae4ec7a138",
+  "proposal_idea_id": "I39",
+  "proposal_type": "exploration",
+  "objective_score": {
+    "scorer_result": {
+      "success": true,
+      "return_code": 0,
+      "results": {
+        "properties": {
+          "binary_macro_f1_above_floor": {
+            "value": 0.002058485578112168,
+            "direction": "max",
+            "target": 0.05,
+            "satisfied": false,
+            "gap": -0.047941514421887835
+          }
+        },
+        "overall_satisfied": false,
+        "bottleneck": "binary_macro_f1_above_floor",
+        "eval_meta": {
+          "eval_version": 1,
+          "generated_by": "rule_maker",
+          "verdict": "FAIL",
+          "margin": 0.05,
+          "gated_property": "binary_macro_f1_above_floor",
+          "binary": {
+            "macro_f1": 0.5022091310751104,
+            "accuracy": 0.5118343195266272,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.3727810650887574,
+                "recall": 0.5163934426229508,
+                "f1": 0.4329896907216495
+              },
+              "SUPPORT": {
+                "precision": 0.650887573964497,
+                "recall": 0.5092592592592593,
+                "f1": 0.5714285714285714
+              }
+            },
+            "floor_majority": 0.3898916967509025,
+            "floor_stratified": 0.5001506454969983,
+            "best_floor": 0.5001506454969983
+          },
+          "threeway": {
+            "status": "reported",
+            "accuracy": 0.8476283300844705,
+            "macro_f1": 0.3831406604652883,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.037037037037037035,
+                "recall": 0.040983606557377046,
+                "f1": 0.038910505836575876
+              },
+              "NOINFO": {
+                "precision": 0.947562776957164,
+                "recall": 0.9364963503649635,
+                "f1": 0.9419970631424376
+              },
+              "SUPPORT": {
+                "precision": 0.16170212765957448,
+                "recall": 0.17592592592592593,
+                "f1": 0.16851441241685144
+              }
+            }
+          },
+          "self_report_check": {
+            "status": "ok",
+            "reported": 0.5022091310751104,
+            "recomputed": 0.5022091310751104,
+            "delta": 0.0
+          },
+          "gold_counts": {
+            "validation_n": 3078,
+            "binary_subset_n": 338
+          },
+          "stratified_floor_draws": 2000,
+          "stratified_seed": 20200,
+          "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+        }
+      },
+      "error": null,
+      "source_checkpoint_sha": "907f3578139170f93fd6c23658e8c334fb18cb19",
+      "scored_checkpoint_sha": "05694436f235401ff564f2158954b9ae4ec7a138",
+      "isolated": true
+    },
+    "results": {
+      "properties": {
+        "binary_macro_f1_above_floor": {
+          "value": 0.002058485578112168,
+          "direction": "max",
+          "target": 0.05,
+          "satisfied": false,
+          "gap": -0.047941514421887835
+        }
+      },
+      "overall_satisfied": false,
+      "bottleneck": "binary_macro_f1_above_floor",
+      "eval_meta": {
+        "eval_version": 1,
+        "generated_by": "rule_maker",
+        "verdict": "FAIL",
+        "margin": 0.05,
+        "gated_property": "binary_macro_f1_above_floor",
+        "binary": {
+          "macro_f1": 0.5022091310751104,
+          "accuracy": 0.5118343195266272,
+          "per_class": {
+            "CONTRADICT": {
+              "precision": 0.3727810650887574,
+              "recall": 0.5163934426229508,
+              "f1": 0.4329896907216495
+            },
+            "SUPPORT": {
+              "precision": 0.650887573964497,
+              "recall": 0.5092592592592593,
+              "f1": 0.5714285714285714
+            }
+          },
+          "floor_majority": 0.3898916967509025,
+          "floor_stratified": 0.5001506454969983,
+          "best_floor": 0.5001506454969983
+        },
+        "threeway": {
+          "status": "reported",
+          "accuracy": 0.8476283300844705,
+          "macro_f1": 0.3831406604652883,
+          "per_class": {
+            "CONTRADICT": {
+              "precision": 0.037037037037037035,
+              "recall": 0.040983606557377046,
+              "f1": 0.038910505836575876
+            },
+            "NOINFO": {
+              "precision": 0.947562776957164,
+              "recall": 0.9364963503649635,
+              "f1": 0.9419970631424376
+            },
+            "SUPPORT": {
+              "precision": 0.16170212765957448,
+              "recall": 0.17592592592592593,
+              "f1": 0.16851441241685144
+            }
+          }
+        },
+        "self_report_check": {
+          "status": "ok",
+          "reported": 0.5022091310751104,
+          "recomputed": 0.5022091310751104,
+          "delta": 0.0
+        },
+        "gold_counts": {
+          "validation_n": 3078,
+          "binary_subset_n": 338
+        },
+        "stratified_floor_draws": 2000,
+        "stratified_seed": 20200,
+        "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+      }
+    }
+  },
+  "accepted": true,
+  "reason_for_acceptance": "The candidate materially improves binary macro-F1 from 0.4127 to 0.5022 and establishes a distinct frozen-embedding direction. Retain it as an active exploration frontier node despite remaining below the fixed target."
+}

@@ -1,0 +1,282 @@
+{
+  "current_action": {
+    "kind": "complete",
+    "updated_at": "2026-07-22T11:50:14.269773Z"
+  },
+  "worker_continuation": null,
+  "pending_worker_command": null,
+  "next_autoresearch_action": null,
+  "rejected_whiteboard_cleanup": null,
+  "frontier_decision_transition": {
+    "request_key": "a15f6ccf65c4482aa0e3e3e8fcfe625984180bca32dacd5c1a77e4204b0dd835",
+    "parent_node_sha": "4c170d14922a563cb4cb6a537c1220f2c92a9f4b",
+    "attempt_id": "attempt_3",
+    "candidate_node_sha": "29d85e15ffc759bfc8bb3aa585fa8bf2931e2c84",
+    "proposal_idea_id": "I83",
+    "proposal_type": "exploitation",
+    "objective_score": {
+      "scorer_result": {
+        "success": true,
+        "return_code": 0,
+        "results": {
+          "properties": {
+            "binary_macro_f1_above_floor": {
+              "value": 0.011514594229029118,
+              "direction": "max",
+              "target": 0.05,
+              "satisfied": false,
+              "gap": -0.038485405770970885
+            }
+          },
+          "overall_satisfied": false,
+          "bottleneck": "binary_macro_f1_above_floor",
+          "eval_meta": {
+            "eval_version": 1,
+            "generated_by": "rule_maker",
+            "verdict": "FAIL",
+            "margin": 0.05,
+            "gated_property": "binary_macro_f1_above_floor",
+            "binary": {
+              "macro_f1": 0.5116652397260274,
+              "accuracy": 0.5207100591715976,
+              "per_class": {
+                "CONTRADICT": {
+                  "precision": 0.38235294117647056,
+                  "recall": 0.5327868852459017,
+                  "f1": 0.4452054794520548
+                },
+                "SUPPORT": {
+                  "precision": 0.6607142857142857,
+                  "recall": 0.5138888888888888,
+                  "f1": 0.578125
+                }
+              },
+              "floor_majority": 0.3898916967509025,
+              "floor_stratified": 0.5001506454969983,
+              "best_floor": 0.5001506454969983
+            },
+            "threeway": {
+              "status": "reported",
+              "accuracy": 0.8476283300844705,
+              "macro_f1": 0.3831406604652883,
+              "per_class": {
+                "CONTRADICT": {
+                  "precision": 0.037037037037037035,
+                  "recall": 0.040983606557377046,
+                  "f1": 0.038910505836575876
+                },
+                "NOINFO": {
+                  "precision": 0.947562776957164,
+                  "recall": 0.9364963503649635,
+                  "f1": 0.9419970631424376
+                },
+                "SUPPORT": {
+                  "precision": 0.16170212765957448,
+                  "recall": 0.17592592592592593,
+                  "f1": 0.16851441241685144
+                }
+              }
+            },
+            "self_report_check": {
+              "status": "ok",
+              "reported": 0.5116652397260274,
+              "recomputed": 0.5116652397260274,
+              "delta": 0.0
+            },
+            "gold_counts": {
+              "validation_n": 3078,
+              "binary_subset_n": 338
+            },
+            "stratified_floor_draws": 2000,
+            "stratified_seed": 20200,
+            "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+          }
+        },
+        "results_path": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/results.json",
+        "elapsed_time": 3.1830990314483643,
+        "error": null,
+        "source_checkpoint_sha": "3e8d9434aacf073ea78a96e65c2d8a4b19f44e85",
+        "scored_checkpoint_sha": "29d85e15ffc759bfc8bb3aa585fa8bf2931e2c84",
+        "scoring_ref": "refs/neurico/hitl/scoring/a15f6ccf65c4482aa0e3e3e8fcfe625984180bca32dacd5c1a77e4204b0dd835",
+        "results_sha256": "48690d60831a471d968225a1c41cfa60d2b540adb051f6056896c833eefd83c5",
+        "evaluator_manifest_sha256": "471d621e32162fa21cc96b80655a28a81ec7d4fefb5b1bad2c506e0ef7314e06",
+        "isolated": true
+      },
+      "results": {
+        "properties": {
+          "binary_macro_f1_above_floor": {
+            "value": 0.011514594229029118,
+            "direction": "max",
+            "target": 0.05,
+            "satisfied": false,
+            "gap": -0.038485405770970885
+          }
+        },
+        "overall_satisfied": false,
+        "bottleneck": "binary_macro_f1_above_floor",
+        "eval_meta": {
+          "eval_version": 1,
+          "generated_by": "rule_maker",
+          "verdict": "FAIL",
+          "margin": 0.05,
+          "gated_property": "binary_macro_f1_above_floor",
+          "binary": {
+            "macro_f1": 0.5116652397260274,
+            "accuracy": 0.5207100591715976,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.38235294117647056,
+                "recall": 0.5327868852459017,
+                "f1": 0.4452054794520548
+              },
+              "SUPPORT": {
+                "precision": 0.6607142857142857,
+                "recall": 0.5138888888888888,
+                "f1": 0.578125
+              }
+            },
+            "floor_majority": 0.3898916967509025,
+            "floor_stratified": 0.5001506454969983,
+            "best_floor": 0.5001506454969983
+          },
+          "threeway": {
+            "status": "reported",
+            "accuracy": 0.8476283300844705,
+            "macro_f1": 0.3831406604652883,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.037037037037037035,
+                "recall": 0.040983606557377046,
+                "f1": 0.038910505836575876
+              },
+              "NOINFO": {
+                "precision": 0.947562776957164,
+                "recall": 0.9364963503649635,
+                "f1": 0.9419970631424376
+              },
+              "SUPPORT": {
+                "precision": 0.16170212765957448,
+                "recall": 0.17592592592592593,
+                "f1": 0.16851441241685144
+              }
+            }
+          },
+          "self_report_check": {
+            "status": "ok",
+            "reported": 0.5116652397260274,
+            "recomputed": 0.5116652397260274,
+            "delta": 0.0
+          },
+          "gold_counts": {
+            "validation_n": 3078,
+            "binary_subset_n": 338
+          },
+          "stratified_floor_draws": 2000,
+          "stratified_seed": 20200,
+          "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+        }
+      }
+    },
+    "scorer_result": {
+      "success": true,
+      "return_code": 0,
+      "results": {
+        "properties": {
+          "binary_macro_f1_above_floor": {
+            "value": 0.011514594229029118,
+            "direction": "max",
+            "target": 0.05,
+            "satisfied": false,
+            "gap": -0.038485405770970885
+          }
+        },
+        "overall_satisfied": false,
+        "bottleneck": "binary_macro_f1_above_floor",
+        "eval_meta": {
+          "eval_version": 1,
+          "generated_by": "rule_maker",
+          "verdict": "FAIL",
+          "margin": 0.05,
+          "gated_property": "binary_macro_f1_above_floor",
+          "binary": {
+            "macro_f1": 0.5116652397260274,
+            "accuracy": 0.5207100591715976,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.38235294117647056,
+                "recall": 0.5327868852459017,
+                "f1": 0.4452054794520548
+              },
+              "SUPPORT": {
+                "precision": 0.6607142857142857,
+                "recall": 0.5138888888888888,
+                "f1": 0.578125
+              }
+            },
+            "floor_majority": 0.3898916967509025,
+            "floor_stratified": 0.5001506454969983,
+            "best_floor": 0.5001506454969983
+          },
+          "threeway": {
+            "status": "reported",
+            "accuracy": 0.8476283300844705,
+            "macro_f1": 0.3831406604652883,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.037037037037037035,
+                "recall": 0.040983606557377046,
+                "f1": 0.038910505836575876
+              },
+              "NOINFO": {
+                "precision": 0.947562776957164,
+                "recall": 0.9364963503649635,
+                "f1": 0.9419970631424376
+              },
+              "SUPPORT": {
+                "precision": 0.16170212765957448,
+                "recall": 0.17592592592592593,
+                "f1": 0.16851441241685144
+              }
+            }
+          },
+          "self_report_check": {
+            "status": "ok",
+            "reported": 0.5116652397260274,
+            "recomputed": 0.5116652397260274,
+            "delta": 0.0
+          },
+          "gold_counts": {
+            "validation_n": 3078,
+            "binary_subset_n": 338
+          },
+          "stratified_floor_draws": 2000,
+          "stratified_seed": 20200,
+          "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+        }
+      },
+      "results_path": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/results.json",
+      "elapsed_time": 3.1830990314483643,
+      "error": null,
+      "source_checkpoint_sha": "3e8d9434aacf073ea78a96e65c2d8a4b19f44e85",
+      "scored_checkpoint_sha": "29d85e15ffc759bfc8bb3aa585fa8bf2931e2c84",
+      "scoring_ref": "refs/neurico/hitl/scoring/a15f6ccf65c4482aa0e3e3e8fcfe625984180bca32dacd5c1a77e4204b0dd835",
+      "results_sha256": "48690d60831a471d968225a1c41cfa60d2b540adb051f6056896c833eefd83c5",
+      "evaluator_manifest_sha256": "471d621e32162fa21cc96b80655a28a81ec7d4fefb5b1bad2c506e0ef7314e06",
+      "isolated": true
+    },
+    "accepted": false,
+    "reason": "Exploitation candidate I83 (single-variable L1-penalty axis added to the binary LogReg head, selected by the unchanged extended-C StratifiedGroupKFold-by-claim rule with an L2-preferring (-mean,std,penalty_rank,C) tie-break) is certified by the sealed scorer as an exact reproduction of its parent 4c170d1 on the single gated metric: binary_macro_f1_above_floor = +0.011515 (binary macro-F1 0.5116652, accuracy 0.5207), verdict FAIL, gap -0.0385 — bit-for-bit identical to the parent (results_sha256 48690d60...831a...d83c5 matches the accepted node's score). L1 offered no grouped-CV gain at any C (best L1 0.5577 at C=0.5 vs best L2 0.6078 at C=0.02; L1 at small C collapsed to a near-constant predictor, CV macro-F1 0.2627 — the pre-registered over-sparse degeneracy I86), so the L2-preferring tie-break correctly selected L2 C=0.02 and reproduced the accepted node (dense 1152/1152 coefs, confusion [[65,57],[105,111]], is_constant_predictor=false; 3-way TF-IDF byte-identical). Integrity verified: self_report_check ok (reported == recomputed == 0.5116652, delta 0.0); gold_counts confirm the exact 338-id binary subset over 3078 validation pairs. Accepting an exploitation candidate replaces its parent; promoting a node that merely reproduces the parent yields no frontier improvement, so there is no reason to displace the accepted operating point. This is a clean, in-scope honest negative with no scope creep (no StandardScaler per I78, no threshold/class_weight search, C-grid values and selection rule unchanged beyond the added penalty axis, frozen representation/split/framing/gated metric held, datasets/ and sealed scoring/ untouched). Reject and restore parent 4c170d1 as the operating best, consistent with the I21/I47/I60/I70/I80 honest-below-node precedent; no scope expansion undertaken to force a PASS. This is the third consecutive rejected head-level lever (threshold I68/I70, StandardScaler I78/I80, L1 I89), localizing the remaining ceiling to the frozen representation rather than the linear head.",
+    "plan_text": "# Experiment Runner Plan — SciFact Claim/Evidence Classification\n\nLiving control artifact for the `experiment_runner` stage. **This revision plans the\napproved single-variable head-penalty attempt** (AutoResearch lever #5) off the accepted\nfrozen-MiniLM frontier node **4c170d1**: add `penalty=\"l1\"` alongside the current\n`penalty=\"l2\"` in the binary LogisticRegression head, and let the *unchanged* extended-`C`\nStratifiedGroupKFold-by-claim grouped-CV rule select the `(penalty, C)` pair. Everything\nelse — representation, encoder, pooling, `C`-grid *values*, selection rule, `class_weight`,\nthreshold, split, framing, gate — is held fixed. **Execution COMPLETE** (see §9): the edit was\nimplemented and run end-to-end; L1 offered no grouped-CV gain and the accepted L2 `C=0.02` node\nwas reproduced exactly (an honest negative, I89). All scorer artifacts + `REPORT.md`/paper updated.\n\nApproved proposal: proposer **I83** → manager-legal **I84** → **human-approved I85**. The\nproposal isolates exactly one new head-level variable (the LogReg penalty), retaining L2 in\nthe search space as the fallback so the accepted node is only displaced if L1 is strictly\nbetter on grouped CV — mirroring how the accepted C-grid step (I52/I58) extended the grid and\nlet the unchanged rule choose.\n\nRelated HITL ideas (via `hitl-view-ideas`):\n- Floor math + effective gate **I15** (majority ~0.390, stratified ~0.500, effective PASS bar\n  ~0.55; gate = binary macro-F1 − max(floors) ≥ 0.05).\n- Grouped-CV-by-claim leakage fix **I20** (group by claim so CV reflects unseen-claim\n  generalization).\n- The frozen-embedding exploitation direction and lever menu **I48** (only `all-MiniLM-L6-v2`\n  cached offline; no other encoder / external NLI data downloadable → head-selection is the\n  only sanctioned space).\n- Single-variable discipline mandated by the human **I51**.\n- **Accepted node lineage:** representation step → macro-F1 0.5022 (**I46**), accepted\n  frontier **I47**; C-grid step → **C=0.02** interior optimum, macro-F1 **0.5117** (**I58**),\n  the current best node 4c170d1.\n- **Two rejected single-variable steps off this node:** decision-threshold step (t*=0.49 did\n  not transfer, 0.5046 < 0.5117; default 0.50 is already CV-optimal) — proposer **I62**,\n  result **I68**, rejected **I70**; and StandardScaler step (grouped-CV curve collapsed to\n  ~0.44–0.45, validation macro-F1 fell to 0.3670 below the majority floor; raw L2-normalized\n  geometry carries signal that per-dimension rescaling destroys) — proposer **I72**, result\n  **I78**, rejected **I80**.\n- Lever-#5 selection rationale **I82** (p>n = 1152 features over 957 binary train pairs +\n  grouped-CV already favoring stronger regularization → an L1 embedded-feature-selection lever\n  changes the *learned separation* while preserving the raw geometry).\n- Planning decision **I86** (this invocation): pre-registered fixed `{l2,l1}×C` product grid,\n  deterministic penalty-aware tie-break preferring L2 on exact ties, no adaptive widening, and\n  sparsity + degeneracy honesty diagnostics — introduced below.\n\n---\n\n## 1. Goal and scope for this stage\n\n**Goal.** Execute the human-approved single-variable change: **parameterize the binary head by\n`(penalty, C)` with `penalty ∈ {\"l2\",\"l1\"}`** and **extend the train-only grouped-CV selection\nto the product grid `{l2, l1} × {0.01, 0.02, 0.05, 0.1, 0.5, 1.0, 5.0}`**, scored by the\nidentical mean-per-fold StratifiedGroupKFold-by-claim macro-F1 estimator with a deterministic\npenalty-aware tie-break. Refit the selected `(penalty, C)` head on the full binary train split,\npredict validation **once**, and regenerate all scorer-required artifacts deterministically and\noffline. Measure whether L1's embedded feature selection lifts validation binary macro-F1 above\nthe accepted node's **0.5117** and moves `binary_macro_f1_above_floor` (currently **+0.0115**,\ngap **−0.0385**) toward the +0.05 target.\n\n**In scope (execution invocation, not this one):**\n- Edit `code/run_experiment.py` in two localized places only:\n  1. `make_binary_head` (lines 392–400): add a `penalty` parameter\n     (`make_binary_head(C, penalty=\"l2\")`) passed through to `LogisticRegression(..., penalty=penalty)`.\n     Keep it a **bare** `LogisticRegression(class_weight=\"balanced\", solver=\"liblinear\",\n     max_iter=2000, random_state=SEED)` — **no `StandardScaler`, no pipeline wrapper** (I78).\n     liblinear natively supports both penalties with the default `dual=False`.\n  2. `select_binary_C` (lines 403–435): loop over the **product** `{l2, l1} × C_grid` instead\n     of `C_grid` alone; record `penalty` in each CV record; extend the tie-break from\n     `(-mean, std, C)` to `(-mean, std, penalty_rank, C)` where `penalty_rank` prefers L2 on\n     exact ties (`l2`→0, `l1`→1). Return the selected `(penalty, C)`.\n  3. Thread the selected `penalty` through the refit/predict call site and the\n     `metrics.json`/`run_meta.json` model-config strings (currently only carry `C`).\n- Re-run the existing deterministic offline pipeline (MiniLM already installed, I45) and\n  regenerate `results/predictions_binary_val.jsonl` (gated), `results/metrics.json`,\n  `results/predictions_threeway_val.jsonl`, `results/run_meta.json`.\n- Record in `metrics.json`/`run_meta.json`: the **full `{l2,l1}×C` CV grid**, the selected\n  `(penalty, C)`, the **number of non-zero coefficients (sparsity)** of the refit head, and\n  the confusion-matrix / `is_constant_predictor` degeneracy diagnostic.\n- Update `REPORT.md` and `papers/scifact_baseline.tex`: single-variable comparison\n  (L1-vs-L2 penalty head vs the L2 `C=0.02` node 0.5117), selected `(penalty, C)`, full\n  `{l2,l1}×C` CV table, coefficient-sparsity note, per-class metrics, confusion matrix.\n- `code/<entrypoint>.py` wrapper stays unchanged (delegates to `run_experiment.py`).\n\n**Out of scope / forbidden (per I82/I83/I85 \"keep fixed\" + prior guardrails):**\n- **Any** head-level change other than adding the `penalty` axis: no `StandardScaler`/feature\n  standardization (I78 negative), no `class_weight` search (keep `class_weight=\"balanced\"`),\n  no decision-threshold selection (keep default 0.5; I68 negative), no solver change (keep\n  `liblinear`), no change to the `C`-grid *values* or the selection *rule* beyond adding the\n  penalty axis and its tie-break rank, no `max_iter` change unless required purely for\n  convergence (see §8).\n- Any change to the representation (frozen `all-MiniLM-L6-v2`, manual mean-pool + L2-norm,\n  fixed 1152-d `[u ; v ; |u−v|]`), the encoder, pooling, or preprocessing (I48/I82).\n- **Adaptive** grid chasing: no re-extending the `C` grid or adding penalties mid-attempt.\n  One fixed bounded product grid, one selection, one prediction.\n- Changing the task, scored split (validation), binary-primary framing, or the gated metric;\n  fitting/tuning/thresholding on validation.\n- Modifying anything under `datasets/`; reading/editing sealed scorer internals\n  (`scoring/eval.py`, `scoring/targets.json`, `scoring/results.json`); GPU; paid API; network\n  at run time. Re-running resource finding; modifying `scoring/interface.md`.\n- Touching the un-gated 3-way TF-IDF diagnostic (left exactly as-is, I42).\n\n---\n\n## 2. Current workspace state and assumptions\n\n**Verified during planning (read-only reconnaissance of `code/run_experiment.py`):**\n- The accepted node's runner is present and reproducible. `BINARY_C_GRID = (0.01, 0.02, 0.05,\n  0.1, 0.5, 1.0, 5.0)` at **line 116** (the *values* stay fixed this attempt). `SEED = 42`\n  (line 88); `BINARY_LABELS = [\"CONTRADICT\", \"SUPPORT\"]` (line 98).\n- `make_binary_head(C)` (lines 392–400) is exactly the bare head the proposal wants to keep:\n  `LogisticRegression(C=C, class_weight=\"balanced\", solver=\"liblinear\", max_iter=2000,\n  random_state=SEED)` — **no scaler, no pipeline**. The single addition is a `penalty` argument.\n- `select_binary_C(X, y, groups, C_grid, labels_order)` (lines 403–435) runs\n  `StratifiedGroupKFold(n_splits=N_FOLDS=5, shuffle=True, random_state=SEED)` grouped by claim,\n  scores mean/std macro-F1 per `C`, and sorts by `(-mean, std, C)` (line 432) — the exact\n  deterministic tie-break to extend with a `penalty_rank` term. Encoder/pooling/interaction are\n  fixed and never in the search (confirmed in the docstring).\n- Call site (line 518) invokes `select_binary_C(..., BINARY_C_GRID, BINARY_LABELS)`; the model\n  config strings (lines ~607–608) hard-code `LogisticRegression(C=..., class_weight=balanced,\n  solver=liblinear)` and must gain the selected `penalty`. Confusion matrix + degeneracy\n  diagnostics already exist (lines 538–587), so sparsity is the only *new* metrics field.\n- MiniLM inference runtime (`torch` + `transformers`) is already installed in `.venv` and loads\n  offline (`local_files_only=True`); the accepted run was deterministic and byte-identically\n  reproducible (I45/I58). This attempt needs **no** new install and **no** feasibility gate —\n  only a head/selection edit + re-run.\n- **Prior implementation fact (I78):** the runner's post-emission sanity assertion\n  `recomputed_macro > floor_bin` was downgraded from a hard `assert` to a printed WARNING (the\n  contract-critical id-set/legal-label/self-report-match asserts stayed hard) so a legitimate\n  below-floor result still regenerates all artifacts deterministically. **Keep this downgrade**\n  so an honest L1 negative, if any, does not crash the entrypoint. Sealed scorer files were\n  **not** opened.\n\n**Assumptions:**\n- MiniLM CPU forward under `eval()`/`no_grad()`, single-thread, float32, fixed id-sorted encode\n  order remains deterministic → byte-identically-scored regeneration holds (demonstrated for\n  the parent run, I58).\n- `LogisticRegression(solver=\"liblinear\", penalty=\"l1\", dual=False)` is deterministic with a\n  fixed `random_state`; adding one penalty axis roughly doubles the grouped-CV fit count\n  (7 `C` × 2 penalties × 5 folds = 70 fits over 957 train pairs) — trivial CPU cost, well\n  within the 7200 s budget (encoding ~225 s dominates).\n- The scorer inner-joins on `id` and recomputes all metrics; the runner must emit the exact\n  gold binary id set (338) and full 3-way id set (3078) — no missing/extra/duplicate.\n- With L2 retained and the tie-break preferring L2, grouped CV **cannot** select a\n  configuration worse-on-CV than the accepted node; L1 is only chosen if it is strictly better\n  on grouped-CV mean macro-F1. Whether a CV-better L1 head transfers to **validation** is\n  exactly what this attempt measures (not assumed).\n\n---\n\n## 3. Intended artifacts to create or update\n\n| Path | Required by scorer | Action |\n|---|---|---|\n| `code/run_experiment.py` | yes | **Modify (localized):** add `penalty` to `make_binary_head`; extend `select_binary_C` to `{l2,l1}×C` with the `(-mean, std, penalty_rank, C)` tie-break; thread selected `penalty` through refit/predict + model-config strings. C-grid values, selection rule, encoder, representation, class_weight, threshold, 3-way path all unchanged. |\n| `code/<entrypoint>.py` | yes | Unchanged (delegating wrapper). |\n| `results/predictions_binary_val.jsonl` | yes | **Regenerate** — 338 `{id,pred}` over gold binary subset; drives the gate. |\n| `results/metrics.json` | yes | **Regenerate** — binary accuracy/macro-F1/per-class + 3-way + seed + versions + `model` (selected `penalty` **and** `C`) + **full `{l2,l1}×C` CV records** + **refit-head non-zero coefficient count (sparsity)** + confusion matrix + `is_constant_predictor`. Provenance/integrity cross-check only. |\n| `results/predictions_threeway_val.jsonl` | optional | **Regenerate** — 3078 `{id,pred}` from the unchanged TF-IDF 3-way head (I42). Expected byte-identical to parent. |\n| `results/run_meta.json` | optional | **Regenerate** — seed, CPU-only, offline flags, encoder id, runtime versions, selected `(penalty, C)`, entrypoint pointer. |\n| `REPORT.md` | (idea output) | **Update** — single-variable comparison vs the L2 `C=0.02` node (0.5117): selected `(penalty, C)`, `{l2,l1}×C` CV table, coefficient-sparsity note, per-class + confusion, error analysis, limitations. |\n| `papers/scifact_baseline.tex` (+ `references.bib`) | (idea output) | **Update** — consistent with the report. |\n\nAll prediction/metric writes are `results/`-scoped. No `datasets/` writes.\n\n---\n\n## 4. Method design (what the modified runner will do)\n\n**Only change.** Add the `penalty` axis to the binary head and its grouped-CV selection.\nNothing else in the binary path is touched.\n\n**Data (unchanged).** `load_from_disk(\"datasets/scifact_labelprediction/data\")`; binary subset\n`{SUPPORT, CONTRADICT}` on train (957) and validation (338); `groups = text_1` (claim). Fit and\nselect on train only.\n\n**Representation (fixed, I48/I82).** Frozen `all-MiniLM-L6-v2` via `AutoTokenizer`/`AutoModel`,\n`local_files_only=True`, CPU, `eval()`/`no_grad()`, attention-mask mean-pool + L2-norm → 384-d;\nper-pair feature `concat[u, v, |u−v|]` = 1152-d. No `u*v`, no TF-IDF, no scaler, no pooling change.\n\n**Head + selection (one added axis, otherwise unchanged rule, I20).**\n`LogisticRegression(class_weight=\"balanced\", solver=\"liblinear\", max_iter=2000,\nrandom_state=42)` parameterized by `(penalty, C)`, `penalty ∈ {\"l2\",\"l1\"}`, default 0.5\nthreshold. Select `(penalty, C)` over the **product grid** `{l2, l1} × (0.01, 0.02, 0.05, 0.1,\n0.5, 1.0, 5.0)` by `StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)` grouped by\nclaim, scoring mean per-fold macro-F1; deterministic tie-break `(-mean, std, penalty_rank, C)`\nwith `penalty_rank(l2)=0 < penalty_rank(l1)=1` so exact ties reproduce the accepted L2 node.\nRefit the selected `(penalty, C)` on the full binary train, predict the 338 validation pairs\n**once**.\n\n**3-way diagnostic (unchanged, I42).** Keep the existing TF-IDF + linear grouped-CV 3-way\npipeline exactly as-is; regenerate `predictions_threeway_val.jsonl` (expected byte-identical to\nparent). Un-gated; documented as a mixed-method diagnostic.\n\n**Determinism / offline contract (unchanged).** Env pins, `torch.manual_seed(42)`,\n`set_num_threads(1)`, fixed id-sorted encode order, pinned label ordering\n(`BINARY_LABELS=[\"CONTRADICT\",\"SUPPORT\"]`). Assert exact id-set equality (338 / 3078) and legal\nlabels before writing; verify a repeat run is byte-identically scored.\n\n**Guardrail + new diagnostics.** Keep the contract-critical asserts (id-set equality,\nlegal labels, self-report macro-F1 match) hard; keep the below-floor sanity check as a\nprinted WARNING (I78) so an honest below-floor L1 result still regenerates artifacts. **New for\nthis attempt (I86):** record the **non-zero coefficient count** of the refit head (L1 is\nexpected sparse; L2 dense = full 1152) and the confusion-matrix / `is_constant_predictor`\ndiagnostic so a degenerate near-constant or over-sparse L1 head is visible in `REPORT.md`\nrather than silently accepted.\n\n---\n\n## 5. Step-by-step execution plan (for the execution invocation)\n\n1. **Edit `make_binary_head`** to accept `penalty=\"l2\"` and pass it to `LogisticRegression`.\n   Keep it a bare head (no scaler/pipeline). No new install (MiniLM runtime present, I45).\n2. **Edit `select_binary_C`** to iterate the product `{l2, l1} × C_grid`, record `penalty` per\n   CV entry, and extend the tie-break to `(-mean, std, penalty_rank, C)` (prefer L2 on ties).\n   Thread the selected `penalty` through the refit/predict call site and the model-config\n   strings in `metrics.json`/`run_meta.json`.\n3. **Run end-to-end** (`OMP_NUM_THREADS=1 python code/run_experiment.py`): grouped-CV over the\n   product grid, refit the selected `(penalty, C)`, predict the 338 binary + 3078 3-way pairs.\n4. **Emit + self-validate:** write the four `results/` files; assert binary id-set == gold\n   (338, no dup), 3-way == 3078, legal labels, self-report macro-F1 match. Record the full\n   `{l2,l1}×C` CV records, selected `(penalty, C)`, refit-head **sparsity (non-zero coef count)**,\n   confusion matrix, and `is_constant_predictor` in `metrics.json`/`run_meta.json`.\n5. **Determinism check:** repeat run → byte-identical binary and 3-way prediction files and an\n   identical recomputed macro-F1.\n6. **Read the CV grid + validation confusion + sparsity (I86).** If L1 is selected, note how\n   many dimensions survive; if the selected head is near-constant / degenerate, record the\n   observation honestly; **do not** add any further head-level change or re-widen the grid\n   (out of scope, §1). If the tie-break falls to L2 `C=0.02`, the accepted node is reproduced\n   exactly — report that L1 offered no CV gain.\n7. **Update `REPORT.md`** (`{l2,l1}×C` CV table, selected `(penalty, C)`, headline binary\n   macro-F1 vs the L2 `C=0.02` node 0.5117, coefficient-sparsity note, per-class + confusion,\n   error analysis, limitations incl. small binary set, no-held-out-test caveat, mixed-method\n   3-way note) and **`papers/scifact_baseline.tex`** consistently; recompile the paper.\n8. **Update this plan's progress section** with the outcome (PASS / above-parent / below-target)\n   and finish the phase.\n\n---\n\n## 6. Decision / evidence criteria (autonomous — C-level)\n\nProceed autonomously, logging a C-level idea, when a choice stays within the approved plan and\ndoes not change research scope, evaluation meaning, or protected boundaries:\n\n- **Selected `(penalty, C)`** and the full `{l2,l1}×C` CV means/stds — log as an\n  `experiment_result` (esp. whether L1 won on CV, whether validation macro-F1 rose above\n  0.5117, and the refit-head sparsity).\n- **Sparsity / degeneracy observation** (I86): if L1 zeroes most dimensions or the head is\n  near-constant, log the honest observation; do not re-tune.\n- **L2-reproduces-node observation:** if the tie-break selects L2 `C=0.02`, log that L1 gave no\n  grouped-CV gain and the accepted node is reproduced byte-for-scored.\n- **Report/paper framing** consistent with binary-primary / 3-way-secondary and an honest\n  single-variable comparison against the L2 `C=0.02` node 0.5117.\n- Trivial convergence-only adjustments (see §8) — log as `implementation_fact` only if they\n  materially affect determinism or results.\n\n**Evidence bar to declare success:** recomputed (own) binary macro-F1 vs gold; id-set equality\n(338/3078) + legal labels verified; determinism verified by byte-identical repeat run; and —\nfor the headline — where the recomputed macro-F1 sits relative to the accepted node 0.5117 and\nthe majority (~0.390), stratified (~0.500), and effective ~0.55 bars (I15). The **sealed scorer\nremains authoritative**; the runner reports its own recompute.\n\n---\n\n## 7. Escalation criteria (manager / human feedback)\n\nEscalate (raise, do not silently deviate) only when the worker cannot proceed within the\napproved plan without changing intent:\n\n- The single-variable change **cannot clear the beat-the-floor gate** after this one fixed run.\n  Report the honest result (a clean single-variable comparison vs the L2 `C=0.02` node 0.5117,\n  per the proposal's own \"reported honestly without scope expansion\" clause); do **not** expand\n  scope (no `StandardScaler`, no `class_weight`/threshold search, no `u*v`, no operator search,\n  no second encoder, no adaptive grid widening) to force a PASS. Whether to accept another\n  below-target result or authorize further head-level exploration is a human-intent judgment\n  (cf. I47/I70/I80 honest-below-node precedent).\n- Any temptation to **widen the grid, add a third penalty (e.g. elasticnet), change the solver,\n  or chase a boundary** — that changes the single-variable scope; stop and report the fixed\n  result, leaving any further-lever decision to the human (this is the lever after two rejected\n  levers I68/I78, so scope discipline is especially load-bearing).\n- Any temptation to **change the scored split, binary-primary framing, the gated metric, or\n  fit/tune/threshold on validation** — forbidden; escalate.\n- The **gold dataset appears corrupt/altered**, or the id set does not match the contract's\n  expected 338/3078 coverage.\n- Any need to **modify protected artifacts** (`datasets/`, sealed `scoring/`), install/download\n  weights, or swap the model. (No new install is expected this attempt.)\n- The MiniLM runtime unexpectedly fails to load offline, `liblinear` rejects `penalty=\"l1\"`\n  under the current config, or the run is **non-deterministic** across repeats — investigate;\n  if unresolvable within scope, escalate.\n\nReintroducing latency/wall-clock as a scored/gated quantity is out of bounds (provenance\nlogging only).\n\n---\n\n## 8. Known risks, gaps, stop conditions\n\n- **Risk: L1 gives no gain / ties to L2.** Because L2 is retained and preferred on ties, the\n  worst case reproduces the accepted node 0.5117 exactly. Stop condition: report L1 offered no\n  grouped-CV gain; no scope expansion.\n- **Risk: L1 wins on CV but does not transfer** to validation (the failure mode seen for the\n  threshold step I68). The gated metric is validation-recomputed; a CV-better L1 head could\n  land at or below 0.5117 on validation. Stop condition: report the honest single-variable\n  result and escalate per §7 — do not expand scope.\n- **Risk: over-sparse / degenerate L1 head.** Strong L1 at small `C` can zero most coefficients\n  and collapse toward a near-constant predictor (validation macro-F1 → floor). Mitigation: the\n  grouped-CV rule + L2 fallback only selects L1 if it maximizes train grouped-CV macro-F1; the\n  **sparsity + confusion + `is_constant_predictor` diagnostics (I86)** surface degeneracy in the\n  report rather than hiding it.\n- **Risk: adaptive scope creep** (widening the grid, adding elasticnet, changing solver if L1\n  disappoints). Mitigation: one fixed bounded product grid, pre-registered (I86); no\n  mid-attempt widening; escalate instead.\n- **Risk: below-floor result hard-fails the sanity assert.** The below-floor check is already a\n  printed WARNING, not a hard assert (I78); keep it so, so an honest below-floor L1 result still\n  regenerates all artifacts deterministically. Contract-critical asserts stay hard.\n- **Risk: non-determinism from the torch step or liblinear.** Mitigation: unchanged from the\n  reproducible parent run (single-thread, seeds, eval/no_grad, fixed encode order,\n  `random_state=42`); byte-identical repeat-run check.\n- **Risk: LogReg convergence warnings at small `C` / L1.** liblinear with L1 at small `C`\n  typically converges easily; if a convergence warning appears, a minimal `max_iter` bump is a\n  convergence-only, results-neutral adjustment (log as `implementation_fact`), not a searched\n  hyperparameter.\n- **Risk: id-set / label mismatch** fails the scorer. Mitigation: explicit assertions before\n  writing (unchanged from parent).\n- **Gap: no public test labels.** Validation is the scored split; documented as a limitation.\n- **Gap: mixed-method diagnostic** (binary=MiniLM, 3-way=TF-IDF, I42). Documented explicitly;\n  3-way is un-gated and expected byte-identical to parent.\n- **Stop condition:** do not proceed to report/paper writing until the binary predictions +\n  metrics are produced and self-validated; do not widen the grid or add further levers under\n  any outcome.\n\n---\n\n## 9. Current progress\n\n- **Planning: COMPLETE** for the approved single-variable L1-penalty step (proposer I83, manager\n  I84, human I85).\n  - Read-only reconnaissance confirmed the exact edit sites: `make_binary_head` (lines 392–400,\n    bare head to gain a `penalty` arg) and `select_binary_C` (lines 403–435, loop + tie-break to\n    extend with a penalty axis and `penalty_rank`), plus the call site (line 518) and\n    model-config strings (~607–608). `BINARY_C_GRID` *values* (line 116) stay fixed; the\n    confusion/degeneracy diagnostics already exist, so refit-head **sparsity** is the only new\n    metrics field.\n  - Confirmed the prior below-floor sanity check is already a WARNING not a hard assert (I78);\n    the plan preserves that so an honest below-floor L1 result still regenerates artifacts.\n  - Decision **I86** logged: pre-registered **fixed bounded** product grid\n    `{l2,l1} × (0.01,0.02,0.05,0.1,0.5,1.0,5.0)`, deterministic penalty-aware tie-break\n    `(-mean, std, penalty_rank, C)` preferring L2 on exact ties (so the accepted node is\n    reproduced when L1 offers no CV gain), **no adaptive widening**, and sparsity + confusion +\n    `is_constant_predictor` degeneracy diagnostics so a boundary/near-constant/over-sparse L1\n    head is reported honestly. Premises: I82 (lever rationale), I58 (interior C optimum), I78\n    (raw geometry must be preserved), I15 (floors / effective bar).\n  - No new install or feasibility gate needed (MiniLM runtime already present and deterministic,\n    I45/I58). All protected boundaries (representation/encoder, C-grid values, selection rule,\n    class_weight, threshold, scored split, gated metric, `datasets/`, sealed `scoring/`, 3-way\n    TF-IDF path) held fixed.\n\n- **Execution: COMPLETE** (this invocation). The approved single-variable L1-penalty step was\n  implemented and run end-to-end. Outcome logged as **I89** (experiment_result).\n\n  **Code edits (localized, as planned).**\n  - `make_binary_head(C, penalty=\"l2\")` now threads `penalty` into a **bare**\n    `LogisticRegression(..., penalty=penalty, solver=\"liblinear\", class_weight=\"balanced\",\n    max_iter=2000, random_state=42)` — no scaler/pipeline (I78 preserved).\n  - `select_binary_C` iterates the **fixed product grid** `{l2,l1} × (0.01,0.02,0.05,0.1,0.5,\n    1.0,5.0)`, records `penalty` per CV entry, and sorts by the extended tie-break\n    `(-mean, std, penalty_rank, C)` with `penalty_rank(l2)=0 < penalty_rank(l1)=1`.\n  - Selected `penalty` threaded through the refit/predict call site, the `metrics.json`\n    classifier string, `run_meta.json` (`binary_head_selected`), and the CV-grid field\n    (`binary_penalty_C_grid`). New metrics field **`coef_sparsity`** (non-zero coef count).\n  - The below-floor sanity check was confirmed a **hard assert** in the current file and\n    **downgraded to a printed WARNING** to honor §2/I78 (so an honest below-floor result still\n    regenerates artifacts). Contract-critical asserts (id-set 338/3078, legal labels,\n    self-report macro-F1 match) stay hard.\n\n  **Result (I89).** **L1 offered no grouped-CV gain at any C.** Best L1 = 0.5577 (C=0.5) vs\n  best L2 = 0.6078 (C=0.02); L1 at small C (0.01–0.1) collapsed to a **near-constant\n  predictor** (CV macro-F1 0.2627, std ~0.001 — the pre-registered over-sparse degeneracy,\n  I86). The L2-preferring tie-break therefore selected **L2 C=0.02**, reproducing the accepted\n  node **4c170d1 exactly**: refit head **dense (1152/1152 non-zero coefs)**, validation binary\n  macro-F1 **0.5117** (accuracy 0.5207; CONTRADICT F1 0.445, SUPPORT F1 0.578; confusion\n  [[65,57],[105,111]], `is_constant_predictor=false`). Binary and 3-way prediction files are\n  **byte-identical to the parent** and byte-identical across a repeat run. `binary_macro_f1_\n  above_floor` stays **+0.0115** (gap −0.0385 to the +0.05 target): an **honest negative** that\n  does not clear the gate, reported without scope expansion per the pre-registered stance.\n\n  **Artifacts regenerated + self-validated:** `results/predictions_binary_val.jsonl` (338 ids ==\n  gold), `results/predictions_threeway_val.jsonl` (3078 ids), `results/metrics.json` (full\n  `{l2,l1}×C` grid + selected `(l2,0.02)` + `coef_sparsity` + confusion/`is_constant`),\n  `results/run_meta.json`. `REPORT.md` and `papers/scifact_baseline.tex` updated to the\n  L1-vs-L2 single-variable comparison (product-grid CV table, sparsity note, three-rejected-\n  lever framing); paper recompiles cleanly. No adaptive widening; scope held fixed throughout.\n\n  **Interpretation:** this is the third consecutive rejected head-level lever (threshold I68,\n  StandardScaler I78, L1 penalty I89). With the frozen MiniLM `[u;v;|u−v|]` representation\n  fixed, head-level tuning is exhausted; the remaining ceiling is representational (points the\n  human toward an entailment/NLI frozen encoder as the next candidate direction, out of scope\n  here).\n",
+    "status": "completed",
+    "created_at": "2026-07-22T11:50:13.919266Z",
+    "frontier_decision_idea_id": "I91",
+    "updated_at": "2026-07-22T11:50:14.269761Z"
+  },
+  "approved_plans": {
+    "experiment_runner": {
+      "plan_fingerprint": "87d61217f9a414aff0eadb462fbefe6b54199369ae45f67d86818a1611990944",
+      "approved_at": "2026-07-22T11:18:53.391666Z"
+    }
+  },
+  "updated_at": "2026-07-22T11:57:35.637691Z"
+}

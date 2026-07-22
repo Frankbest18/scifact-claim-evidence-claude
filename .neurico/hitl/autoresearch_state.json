@@ -1,0 +1,10 @@
+{
+  "selected_frontier_node_sha": "4c170d14922a563cb4cb6a537c1220f2c92a9f4b",
+  "active_frontier_node_shas": [
+    "7c9ae2308163f1e8ffe64c240a9abf1e4ecf07be",
+    "4c170d14922a563cb4cb6a537c1220f2c92a9f4b"
+  ],
+  "history_root": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/logs/experiment-autoresearch",
+  "lineage_source_sha": "7c9ae2308163f1e8ffe64c240a9abf1e4ecf07be",
+  "last_iteration": 3
+}

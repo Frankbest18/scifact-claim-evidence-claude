@@ -1,0 +1,168 @@
+{
+  "parent_node_sha": null,
+  "node_sha": "7c9ae2308163f1e8ffe64c240a9abf1e4ecf07be",
+  "objective_score": {
+    "scorer_result": {
+      "success": true,
+      "return_code": 0,
+      "results": {
+        "properties": {
+          "binary_macro_f1_above_floor": {
+            "value": -0.08747139469219878,
+            "direction": "max",
+            "target": 0.05,
+            "satisfied": false,
+            "gap": -0.13747139469219877
+          }
+        },
+        "overall_satisfied": false,
+        "bottleneck": "binary_macro_f1_above_floor",
+        "eval_meta": {
+          "eval_version": 1,
+          "generated_by": "rule_maker",
+          "verdict": "FAIL",
+          "margin": 0.05,
+          "gated_property": "binary_macro_f1_above_floor",
+          "binary": {
+            "macro_f1": 0.4126792508047995,
+            "accuracy": 0.4378698224852071,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.2671232876712329,
+                "recall": 0.319672131147541,
+                "f1": 0.291044776119403
+              },
+              "SUPPORT": {
+                "precision": 0.5677083333333334,
+                "recall": 0.5046296296296297,
+                "f1": 0.5343137254901961
+              }
+            },
+            "floor_majority": 0.3898916967509025,
+            "floor_stratified": 0.5001506454969983,
+            "best_floor": 0.5001506454969983
+          },
+          "threeway": {
+            "status": "reported",
+            "accuracy": 0.8476283300844705,
+            "macro_f1": 0.3831406604652883,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.037037037037037035,
+                "recall": 0.040983606557377046,
+                "f1": 0.038910505836575876
+              },
+              "NOINFO": {
+                "precision": 0.947562776957164,
+                "recall": 0.9364963503649635,
+                "f1": 0.9419970631424376
+              },
+              "SUPPORT": {
+                "precision": 0.16170212765957448,
+                "recall": 0.17592592592592593,
+                "f1": 0.16851441241685144
+              }
+            }
+          },
+          "self_report_check": {
+            "status": "ok",
+            "reported": 0.4126792508047995,
+            "recomputed": 0.4126792508047995,
+            "delta": 0.0
+          },
+          "gold_counts": {
+            "validation_n": 3078,
+            "binary_subset_n": 338
+          },
+          "stratified_floor_draws": 2000,
+          "stratified_seed": 20200,
+          "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+        }
+      },
+      "results_path": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/results.json",
+      "elapsed_time": 3.3497164249420166,
+      "error": null,
+      "source_checkpoint_sha": "e635be2fede62ade7bf0a66bf89833f9aae7d71c",
+      "scored_checkpoint_sha": "6e6d4fe90d8ea436ef576aa075afaf462adff695",
+      "scoring_ref": "refs/neurico/hitl/scoring/77e07f8a7f1b7b28f7818282c305f301fb5969f3e83fbbf622308c511bf9ab64",
+      "results_sha256": "b008dfc8d09c13c3a361c23b0eb78960d6c63029661c3579be6bb13b8125bb63",
+      "evaluator_manifest_sha256": "471d621e32162fa21cc96b80655a28a81ec7d4fefb5b1bad2c506e0ef7314e06",
+      "isolated": true
+    },
+    "results": {
+      "properties": {
+        "binary_macro_f1_above_floor": {
+          "value": -0.08747139469219878,
+          "direction": "max",
+          "target": 0.05,
+          "satisfied": false,
+          "gap": -0.13747139469219877
+        }
+      },
+      "overall_satisfied": false,
+      "bottleneck": "binary_macro_f1_above_floor",
+      "eval_meta": {
+        "eval_version": 1,
+        "generated_by": "rule_maker",
+        "verdict": "FAIL",
+        "margin": 0.05,
+        "gated_property": "binary_macro_f1_above_floor",
+        "binary": {
+          "macro_f1": 0.4126792508047995,
+          "accuracy": 0.4378698224852071,
+          "per_class": {
+            "CONTRADICT": {
+              "precision": 0.2671232876712329,
+              "recall": 0.319672131147541,
+              "f1": 0.291044776119403
+            },
+            "SUPPORT": {
+              "precision": 0.5677083333333334,
+              "recall": 0.5046296296296297,
+              "f1": 0.5343137254901961
+            }
+          },
+          "floor_majority": 0.3898916967509025,
+          "floor_stratified": 0.5001506454969983,
+          "best_floor": 0.5001506454969983
+        },
+        "threeway": {
+          "status": "reported",
+          "accuracy": 0.8476283300844705,
+          "macro_f1": 0.3831406604652883,
+          "per_class": {
+            "CONTRADICT": {
+              "precision": 0.037037037037037035,
+              "recall": 0.040983606557377046,
+              "f1": 0.038910505836575876
+            },
+            "NOINFO": {
+              "precision": 0.947562776957164,
+              "recall": 0.9364963503649635,
+              "f1": 0.9419970631424376
+            },
+            "SUPPORT": {
+              "precision": 0.16170212765957448,
+              "recall": 0.17592592592592593,
+              "f1": 0.16851441241685144
+            }
+          }
+        },
+        "self_report_check": {
+          "status": "ok",
+          "reported": 0.4126792508047995,
+          "recomputed": 0.4126792508047995,
+          "delta": 0.0
+        },
+        "gold_counts": {
+          "validation_n": 3078,
+          "binary_subset_n": 338
+        },
+        "stratified_floor_draws": 2000,
+        "stratified_seed": 20200,
+        "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+      }
+    }
+  },
+  "reason_for_acceptance": "Objective scoring of the initial experiment_runner workspace completed cleanly and returned a complete structured score (success=true, return_code=0, error=null). Single gated property binary_macro_f1_above_floor: value -0.0875, target 0.05, satisfied=false, verdict FAIL (bottleneck=binary_macro_f1_above_floor). Sealed gold-recompute binary macro-F1 = 0.41268 (SUPPORT F1 0.534, CONTRADICT F1 0.291), above the majority floor 0.390 but below the stratified floor 0.50015, so it misses the +0.05 beat-the-floor bar. Integrity self_report_check=ok with reported==recomputed==0.41268 (delta 0.0); gold_counts confirm the exact 338-id binary subset over 3078 validation pairs; latency/wall-clock neither read nor gated. This is a legitimate, pre-registered honest below-floor negative (O1), not a repairable scoring or workspace error. The scored workspace is ready to become the automatic root AutoResearch node."
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "interface_sha256": "1bc4bc02c07cf89300294a777debb06a12775edd501d90f0612bbb0f08334444",
+  "artifacts": [
+    {
+      "path": "results/predictions_binary_val.jsonl",
+      "purpose": "Per-pair predictions for the binary SUPPORT-vs-CONTRADICT task over the validation binary subset (the evidence-bearing pairs whose gold label is SUPPORT or CONTRADICT)",
+      "required": true
+    },
+    {
+      "path": "results/metrics.json",
+      "purpose": "Runner's own computed metrics + run provenance (seed, library versions, model config); used for provenance and an integrity cross-check only",
+      "required": true
+    },
+    {
+      "path": "results/predictions_threeway_val.jsonl",
+      "purpose": "Per-pair predictions for the full 3-way task over ALL validation pairs; enables the secondary 3-way diagnostic",
+      "required": false
+    },
+    {
+      "path": "results/run_meta.json",
+      "purpose": "Provenance: seed, library versions, CPU-only confirmation, and a pointer to the runnable entrypoint that deterministically regenerates all artifacts from the gold dataset (may instead be folded into `metrics.json`)",
+      "required": false
+    },
+    {
+      "path": "code/<entrypoint>.py",
+      "purpose": "The runnable script that produces all of the above deterministically from `datasets/scifact_labelprediction/data`",
+      "required": true
+    }
+  ]
+}

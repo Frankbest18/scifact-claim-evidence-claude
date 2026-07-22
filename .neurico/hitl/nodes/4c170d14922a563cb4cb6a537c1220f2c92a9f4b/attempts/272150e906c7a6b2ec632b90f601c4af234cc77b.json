@@ -1,0 +1,171 @@
+{
+  "attempt_id": "attempt_1",
+  "node_sha": "272150e906c7a6b2ec632b90f601c4af234cc77b",
+  "proposal_idea_id": "I62",
+  "proposal_type": "exploitation",
+  "objective_score": {
+    "scorer_result": {
+      "success": true,
+      "return_code": 0,
+      "results": {
+        "properties": {
+          "binary_macro_f1_above_floor": {
+            "value": 0.004484353918569162,
+            "direction": "max",
+            "target": 0.05,
+            "satisfied": false,
+            "gap": -0.04551564608143084
+          }
+        },
+        "overall_satisfied": false,
+        "bottleneck": "binary_macro_f1_above_floor",
+        "eval_meta": {
+          "eval_version": 1,
+          "generated_by": "rule_maker",
+          "verdict": "FAIL",
+          "margin": 0.05,
+          "gated_property": "binary_macro_f1_above_floor",
+          "binary": {
+            "macro_f1": 0.5046349994155674,
+            "accuracy": 0.5177514792899408,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.37267080745341613,
+                "recall": 0.4918032786885246,
+                "f1": 0.42402826855123676
+              },
+              "SUPPORT": {
+                "precision": 0.6497175141242938,
+                "recall": 0.5324074074074074,
+                "f1": 0.5852417302798982
+              }
+            },
+            "floor_majority": 0.3898916967509025,
+            "floor_stratified": 0.5001506454969983,
+            "best_floor": 0.5001506454969983
+          },
+          "threeway": {
+            "status": "reported",
+            "accuracy": 0.8476283300844705,
+            "macro_f1": 0.3831406604652883,
+            "per_class": {
+              "CONTRADICT": {
+                "precision": 0.037037037037037035,
+                "recall": 0.040983606557377046,
+                "f1": 0.038910505836575876
+              },
+              "NOINFO": {
+                "precision": 0.947562776957164,
+                "recall": 0.9364963503649635,
+                "f1": 0.9419970631424376
+              },
+              "SUPPORT": {
+                "precision": 0.16170212765957448,
+                "recall": 0.17592592592592593,
+                "f1": 0.16851441241685144
+              }
+            }
+          },
+          "self_report_check": {
+            "status": "ok",
+            "reported": 0.5046349994155674,
+            "recomputed": 0.5046349994155674,
+            "delta": 0.0
+          },
+          "gold_counts": {
+            "validation_n": 3078,
+            "binary_subset_n": 338
+          },
+          "stratified_floor_draws": 2000,
+          "stratified_seed": 20200,
+          "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+        }
+      },
+      "results_path": "/private/tmp/neurico-hitl-v1-current-main/workspaces/scifact_claim_evidence_classif_20260721_080805_a278aff1/scoring/results.json",
+      "elapsed_time": 3.4609768390655518,
+      "error": null,
+      "source_checkpoint_sha": "469d4a13b9a5266949ae58f472ed4d2aae8de4b6",
+      "scored_checkpoint_sha": "272150e906c7a6b2ec632b90f601c4af234cc77b",
+      "scoring_ref": "refs/neurico/hitl/scoring/bf035832db9f99791a38739b4dabf53530cc7d274683d81e8c0f968987ce88f8",
+      "results_sha256": "002b6b2e44bb0571d426e1d555858fd5b79298eaf1931984b84ad3820aff582b",
+      "evaluator_manifest_sha256": "471d621e32162fa21cc96b80655a28a81ec7d4fefb5b1bad2c506e0ef7314e06",
+      "isolated": true
+    },
+    "results": {
+      "properties": {
+        "binary_macro_f1_above_floor": {
+          "value": 0.004484353918569162,
+          "direction": "max",
+          "target": 0.05,
+          "satisfied": false,
+          "gap": -0.04551564608143084
+        }
+      },
+      "overall_satisfied": false,
+      "bottleneck": "binary_macro_f1_above_floor",
+      "eval_meta": {
+        "eval_version": 1,
+        "generated_by": "rule_maker",
+        "verdict": "FAIL",
+        "margin": 0.05,
+        "gated_property": "binary_macro_f1_above_floor",
+        "binary": {
+          "macro_f1": 0.5046349994155674,
+          "accuracy": 0.5177514792899408,
+          "per_class": {
+            "CONTRADICT": {
+              "precision": 0.37267080745341613,
+              "recall": 0.4918032786885246,
+              "f1": 0.42402826855123676
+            },
+            "SUPPORT": {
+              "precision": 0.6497175141242938,
+              "recall": 0.5324074074074074,
+              "f1": 0.5852417302798982
+            }
+          },
+          "floor_majority": 0.3898916967509025,
+          "floor_stratified": 0.5001506454969983,
+          "best_floor": 0.5001506454969983
+        },
+        "threeway": {
+          "status": "reported",
+          "accuracy": 0.8476283300844705,
+          "macro_f1": 0.3831406604652883,
+          "per_class": {
+            "CONTRADICT": {
+              "precision": 0.037037037037037035,
+              "recall": 0.040983606557377046,
+              "f1": 0.038910505836575876
+            },
+            "NOINFO": {
+              "precision": 0.947562776957164,
+              "recall": 0.9364963503649635,
+              "f1": 0.9419970631424376
+            },
+            "SUPPORT": {
+              "precision": 0.16170212765957448,
+              "recall": 0.17592592592592593,
+              "f1": 0.16851441241685144
+            }
+          }
+        },
+        "self_report_check": {
+          "status": "ok",
+          "reported": 0.5046349994155674,
+          "recomputed": 0.5046349994155674,
+          "delta": 0.0
+        },
+        "gold_counts": {
+          "validation_n": 3078,
+          "binary_subset_n": 338
+        },
+        "stratified_floor_draws": 2000,
+        "stratified_seed": 20200,
+        "note": "Latency/wall-clock are not evaluation criteria and are neither read nor gated."
+      }
+    }
+  },
+  "accepted": false,
+  "reason_for_rejection": "Exploitation candidate I62 (train-only OOF grouped-CV decision-threshold selection off accepted node 4c170d1) is certified by the sealed scorer as strictly WORSE than its parent on the single gated metric: binary_macro_f1_above_floor = +0.004484 (binary macro-F1 0.50463) versus the parent's +0.011515 (0.51167), verdict FAIL either way (gap -0.0455). Accepting an exploitation candidate replaces its parent; promoting this weaker operating point would regress the frontier. The result is a clean, in-scope honest negative: grouped-CV narrowly preferred t*=0.49 on a nearly flat objective (CV 0.6095 vs 0.6078 at 0.50), which did not transfer to validation (0.5046 < 0.5117); t=0.50 reproduces the accepted argmax exactly (0/338 mismatches), confirming the balanced head at the default threshold is already effectively macro-F1-optimal for this frozen representation. Integrity verified in-workspace (self_report_check ok, delta 0.0; sole change is the threshold selector; C-grid, class_weight=balanced, frozen [u;v;|u-v|] representation, and 3-way TF-IDF path byte-unchanged; no StandardScaler/class_weight/C smuggling; non-degenerate confusion [[60,62],[101,115]]; 338/3078 ids). Reject and restore parent 4c170d1 as the operating best, consistent with the I21/I47/I60 honest-below-node precedent; no scope expansion undertaken to force a PASS."
+}

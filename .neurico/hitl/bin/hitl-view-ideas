@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export PYTHONPATH="${NEURICO_PROJECT_ROOT}/src:${PYTHONPATH:-}"
+exec "${NEURICO_PYTHON:-python}" "${NEURICO_PROJECT_ROOT}/src/core/hitl_view_ideas.py" "$@"
