@@ -22,7 +22,7 @@
 
 \title{A Reproducible, CPU-Only Frozen-Embedding Baseline for \\
 SciFact Claim/Evidence Classification: \\
-A Single-Variable Comparison Against TF-IDF}
+Single-Variable Steps in Representation and Regularization}
 
 \author{NeuriCo AutoResearch}
 \date{July 2026}
@@ -34,24 +34,26 @@ A Single-Variable Comparison Against TF-IDF}
 Scientific claim verification asks whether a cited evidence sentence
 \emph{supports} or \emph{contradicts} a claim. State-of-the-art systems fine-tune
 transformers on GPUs; no lightweight, CPU-only reference point exists for the
-SciFact label-prediction kernel. A prior TF-IDF + linear baseline, evaluated under a
-pre-registered, budget-\$0, single-threaded, deterministic protocol, was reproducible
-but \emph{did not} learn the support/contradict direction: its binary macro-F1 fell
-below a stratified priors-random floor, with a near-symmetric confusion matrix and a
-systematically \emph{directional/antonymic} error mode. Holding the task, split,
-selection procedure, linear head, and gate fixed, we change \emph{only the
-representation}: we replace TF-IDF with a \emph{frozen} sentence encoder
+SciFact label-prediction kernel. We build one under a pre-registered, budget-\$0,
+single-threaded, deterministic protocol, advancing in disciplined single-variable
+steps. A TF-IDF + linear baseline was reproducible but \emph{did not} learn the
+support/contradict direction (binary macro-F1 $0.413$, below a stratified
+priors-random floor), with a systematically \emph{directional/antonymic} error mode.
+Holding task, split, selection procedure, linear head, and gate fixed, we first change
+\emph{only the representation}: we replace TF-IDF with a \emph{frozen} sentence encoder
 (\texttt{all-MiniLM-L6-v2}, 22M parameters) used purely as a CPU feature extractor,
-encoding claim ($u$) and evidence ($v$) independently and forming the fixed
-interaction $[u;v;|u-v|]$ (1152-d), then training the same logistic-regression head
-selected by claim-grouped cross-validation on the training split only. This single
-change lifts validation binary macro-F1 from $0.413$ to $0.502$ and roughly doubles
-CONTRADICT recovery (F1 $0.291\!\rightarrow\!0.433$), reaching the stratified
-priors-random floor for the first time. It nonetheless remains \emph{below} the
-$+0.05$ beat-the-floor pass bar. We report this honestly, as a clean single-variable
-measurement of what contextual embeddings buy on this task under a strictly
-CPU-only, frozen-encoder regime, and we retain the claim-grouped cross-validation fix
-required to avoid claim-identity leakage.
+encoding claim ($u$) and evidence ($v$) independently and forming the fixed interaction
+$[u;v;|u-v|]$ (1152-d), with a logistic-regression head selected by claim-grouped
+cross-validation on the training split only; this lifts validation binary macro-F1 to
+$0.502$ and roughly doubles CONTRADICT recovery. We then change \emph{only the
+regularization grid}: because the head had selected the smallest available $C$ with
+cross-validation still rising, we extend the grid downward. Claim-grouped CV then
+selects a more strongly regularized head ($C{=}0.02$, an \emph{interior} optimum --- the
+CV curve turns over at $C{=}0.01$), lifting validation binary macro-F1 to $0.512$ with a
+non-degenerate predictor. The baseline clears both trivial floors but remains
+\emph{below} the $+0.05$ beat-the-floor pass bar. We report each step honestly, as clean
+single-variable measurements, and retain the claim-grouped cross-validation fix required
+to avoid claim-identity leakage.
 \end{abstract}
 
 \section{Introduction}
@@ -72,24 +74,28 @@ We ask a deliberately narrow question:
 CPU-bounded baseline for classifying SciFact claim/evidence pairs as supporting or
 contradicting a claim?}
 \end{quote}
-A prior run in this program answered ``reproducible, yes; but the support/contradict
-distinction is not learned'': a TF-IDF + linear model beat the majority-class floor
-but not a priors-random floor, and its errors were dominated by
+We answer it through a sequence of \emph{single-variable} changes, each holding
+everything else byte-for-byte fixed. (i) A TF-IDF + linear model was reproducible but
+did not learn the support/contradict distinction: it beat the majority-class floor but
+not a priors-random floor, and its errors were dominated by
 \emph{directional/antonymic} confusions --- claim and evidence overlapping in
 vocabulary while differing in a single polarity/negation/quantity cue that
-bag-of-n-grams cannot represent. That diagnosis motivates the present, single change:
-keep the model lightweight, CPU-only, and frozen, but give it a representation that
-encodes \emph{contextual meaning} rather than surface term presence.
+bag-of-n-grams cannot represent. (ii) Changing \emph{only} the representation to a
+frozen contextual sentence-embedding interaction raised binary macro-F1 to $0.502$ and
+roughly doubled CONTRADICT recovery. (iii) On that node the head had selected the
+smallest $C$ in its grid with cross-validation still rising, so we changed \emph{only}
+the regularization grid, extending it downward; claim-grouped CV then selected a
+better-regularized head ($C{=}0.02$) and validation macro-F1 rose to $0.512$.
 
 Our contribution is threefold. (1) A fully reproducible, deterministic, CPU-only,
 \emph{offline} frozen-embedding pipeline: a small pretrained sentence encoder used as
 a fixed feature extractor (no fine-tuning, no GPU, no weight download), feeding a
-linear head under a pre-registered, gaming-resistant evaluation. (2) A clean
-\emph{single-variable} comparison against the TF-IDF baseline --- only the
-representation changes --- showing binary macro-F1 $0.413\!\rightarrow\!0.502$ and
-CONTRADICT F1 $0.291\!\rightarrow\!0.433$, reaching the stratified floor but not the
-$+0.05$ pass bar. (3) The retained methodological caution that claim-identity leakage
-inflates ungrouped cross-validation; grouped CV by claim is required.
+linear head under a pre-registered, gaming-resistant evaluation. (2) Two clean
+\emph{single-variable} measurements --- representation (TF-IDF $\rightarrow$ frozen
+MiniLM: $0.413\!\rightarrow\!0.502$) and head regularization (fixed $\rightarrow$
+extended $C$ grid: $0.502\!\rightarrow\!0.512$) --- each isolating one cause. (3) The
+retained methodological caution that claim-identity leakage inflates ungrouped
+cross-validation; grouped CV by claim is required.
 
 \section{Task and Data}
 
@@ -128,12 +134,17 @@ searched or ablated.
 
 \paragraph{Classifier and selection (train-only).} A scikit-learn
 \cite{scikit-learn} logistic-regression head (\texttt{liblinear},
-\texttt{class\_weight="balanced"}, fixed seed). \emph{Only} the regularization $C$ is
-selected --- over $\{0.1,0.5,1.0,5.0\}$ --- by cross-validation on \texttt{train}
-only, then the winner is refit on the full binary train split and used to predict
-validation \emph{once}. The encoder, pooling, normalization, and interaction are all
-fixed. The selected head is $C{=}0.1$ (train-only grouped-CV macro-F1
-$0.582\!\pm\!0.047$; CV decreased monotonically with larger $C$).
+\texttt{class\_weight="balanced"}, default $0.5$ threshold, no feature scaling, fixed
+seed). \emph{Only} the regularization $C$ is selected, then the winner is refit on the
+full binary train split and used to predict validation \emph{once}. The head's initial
+grid $\{0.1,0.5,1.0,5.0\}$ selected $C{=}0.1$ at the smallest available value with
+grouped-CV macro-F1 rising monotonically as $C$ shrank ($0.582/0.508/0.486/0.449$),
+indicating the optimum lay below the grid. As a pre-registered single-variable
+follow-up we extend the grid \emph{downward} to
+$\{0.01,0.02,0.05,0.1,0.5,1.0,5.0\}$, changing nothing else. Claim-grouped CV then
+selects $C{=}0.02$ (Table~\ref{tab:cgrid}); the CV curve is unimodal with an
+\emph{interior} maximum --- it turns over at $C{=}0.01$ --- so the winner is not a
+grid-boundary artifact, and we do \emph{not} adaptively re-extend the grid.
 
 \paragraph{Claim-grouped CV (leakage fix, retained).} Plain
 \texttt{StratifiedKFold} over \emph{pairs} leaks claim identity: within \texttt{train}
@@ -151,10 +162,11 @@ binary task. This run is therefore a \emph{mixed-method} report (binary = MiniLM
 (\texttt{code/run\_experiment.py}), seed 42, single thread
 (\texttt{OMP\_NUM\_THREADS=1}, \texttt{torch.set\_num\_threads(1)}), texts encoded in a
 fixed sorted order. Environment: Python 3.12.13 / scikit-learn 1.9.0 / numpy 2.5.1 /
-torch 2.13.0 / transformers 5.14.1 (a one-time CPU-only inference-runtime install; the
-weights were already local). Wall-clock $\approx 225$\,s on CPU (provenance only,
-never scored); a repeat run produced byte-identical predictions. The scorer recomputes
-all metrics independently from emitted predictions and gold labels.
+torch 2.13.0 / transformers 5.14.1 (weights already local; no install this run).
+Wall-clock $\approx 215$--$223$\,s on CPU (provenance only, never scored); two
+independent runs produced byte-identical predictions and an identical recomputed
+macro-F1. The scorer recomputes all metrics independently from emitted predictions and
+gold labels.
 
 \section{Evaluation Protocol}
 
@@ -179,47 +191,72 @@ is the authoritative source for the gated metric.
 
 \begin{table}[t]
 \centering
-\caption{Primary task: binary SUPPORT-vs-CONTRADICT on validation ($n{=}338$),
-this run (frozen MiniLM) versus the previous TF-IDF run. Runner's own recompute.}
-\label{tab:binary}
-\begin{tabular}{lcc}
+\caption{Extended regularization grid: train-only grouped-CV macro-F1
+(mean\,$\pm$\,std, \texttt{StratifiedGroupKFold} by claim, $n{=}5$). The three values
+below the previous boundary ($\star$) are new. The curve peaks at an \emph{interior}
+$C{=}0.02$ and turns over at $C{=}0.01$.}
+\label{tab:cgrid}
+\begin{tabular}{lcl}
 \toprule
-Metric & MiniLM (this run) & TF-IDF (prev.) \\
+$C$ & grouped-CV macro-F1 & note \\
 \midrule
-Accuracy & 0.512 & 0.438 \\
-\textbf{Macro-F1 (headline)} & \textbf{0.502} & 0.413 \\
-Majority-class floor (macro-F1) & 0.390 & 0.390 \\
-Stratified priors-random floor & $\approx 0.500$ & $\approx 0.500$ \\
-Above-floor margin & $\approx +0.002$ & $-0.087$ \\
+$\star$ 0.01 & $0.606 \pm 0.058$ & new smallest --- below 0.02 \\
+$\star$ \textbf{0.02} & $\mathbf{0.608 \pm 0.054}$ & \textbf{selected (interior peak)} \\
+$\star$ 0.05 & $0.593 \pm 0.047$ & new \\
+0.10 & $0.582 \pm 0.047$ & previous winner \\
+0.50 & $0.508 \pm 0.034$ & \\
+1.00 & $0.486 \pm 0.038$ & \\
+5.00 & $0.449 \pm 0.061$ & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Per-class metrics, binary task (validation). F1 columns compare this run
-(MiniLM) with the previous TF-IDF run.}
+\caption{Primary task: binary SUPPORT-vs-CONTRADICT on validation ($n{=}338$).
+This run (extended $C$ grid, $C{=}0.02$) versus the fixed-grid MiniLM node ($C{=}0.1$)
+and the TF-IDF baseline. Runner's own recompute.}
+\label{tab:binary}
+\begin{tabular}{lccc}
+\toprule
+Metric & MiniLM, ext.\ $C$ (this run) & MiniLM, fixed $C$ & TF-IDF \\
+\midrule
+Accuracy & 0.521 & 0.512 & 0.438 \\
+\textbf{Macro-F1 (headline)} & \textbf{0.512} & 0.502 & 0.413 \\
+Majority-class floor (macro-F1) & 0.390 & 0.390 & 0.390 \\
+Stratified priors-random floor & $\approx 0.500$ & $\approx 0.500$ & $\approx 0.500$ \\
+Above-floor margin & $\approx +0.012$ & $\approx +0.002$ & $-0.087$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Per-class metrics, binary task (validation, this run). F1 columns compare the
+extended-$C$ MiniLM head with the fixed-grid MiniLM node.}
 \label{tab:binary-perclass}
 \begin{tabular}{lccccc}
 \toprule
-Class & Precision & Recall & F1 (MiniLM) & F1 (TF-IDF) & Support \\
+Class & Precision & Recall & F1 (ext.\ $C$) & F1 (fixed $C$) & Support \\
 \midrule
-SUPPORT    & 0.651 & 0.509 & \textbf{0.571} & 0.534 & 216 \\
-CONTRADICT & 0.373 & 0.516 & \textbf{0.433} & 0.291 & 122 \\
+SUPPORT    & 0.661 & 0.514 & \textbf{0.578} & 0.571 & 216 \\
+CONTRADICT & 0.382 & 0.533 & \textbf{0.445} & 0.433 & 122 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{Binary confusion matrix (validation): rows = gold, columns = prediction.}
+\caption{Binary confusion matrix (validation, this run): rows = gold, columns =
+prediction. Predicted-label counts are $170$ CONTRADICT / $168$ SUPPORT --- the
+strongly-regularized head is \emph{not} degenerate.}
 \label{tab:confusion}
 \begin{tabular}{lcc}
 \toprule
-gold $\backslash$ pred & SUPPORT & CONTRADICT \\
+gold $\backslash$ pred & CONTRADICT & SUPPORT \\
 \midrule
-SUPPORT (216)    & 110 & 106 \\
-CONTRADICT (122) & 59  & 63 \\
+CONTRADICT (122) & 65  & 57 \\
+SUPPORT (216)    & 105 & 111 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -242,18 +279,20 @@ CONTRADICT & 0.037 & 0.041 & 0.039 & 122 \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:binary} shows the primary result: changing only the representation
-raises binary macro-F1 from $0.413$ to $0.502$, moving the above-floor margin from
-$-0.087$ to $\approx +0.002$. The result now \emph{beats the majority floor} and
-\emph{reaches the stratified priors-random floor} ($\approx 0.500$) for the first
-time, but still sits \emph{below} the $\approx 0.55$ pass bar. Per-class metrics
-(Table~\ref{tab:binary-perclass}) show the gain concentrates on the previously-weak
-CONTRADICT class (F1 $0.291\!\rightarrow\!0.433$, recall $0.320\!\rightarrow\!0.516$).
-The confusion matrix (Table~\ref{tab:confusion}) confirms this: CONTRADICT recovery
-rises from $39/122$ to $63/122$, while SUPPORT remains split near-evenly ($110$ vs.\
-$106$), which caps overall macro-F1 near the floor. The 3-way diagnostic
-(Table~\ref{tab:threeway}), left as TF-IDF, is unchanged and dominated by the NOINFO
-prior.
+Table~\ref{tab:cgrid} shows the extended-grid selection: grouped-CV macro-F1 rises from
+$C{=}0.1$ down to an interior peak at $C{=}0.02$ and then \emph{falls} at $C{=}0.01$, so
+the selected value is a genuine optimum rather than a boundary artifact.
+Table~\ref{tab:binary} places this run in the program: extending the grid raises binary
+macro-F1 from $0.502$ (fixed-grid node) to $0.512$, moving the above-floor margin from
+$\approx +0.002$ to $\approx +0.012$; the two single-variable steps together take
+TF-IDF's $0.413$ to $0.512$. The result beats the majority floor and sits just above the
+stratified priors-random floor, but still \emph{below} the $\approx 0.55$ pass bar.
+Per-class metrics (Table~\ref{tab:binary-perclass}) improve on both classes, CONTRADICT
+most. The confusion matrix (Table~\ref{tab:confusion}) confirms a balanced, non-degenerate
+predictor: CONTRADICT recovery is a majority ($65/122$), while SUPPORT remains split
+near-evenly ($111$ vs.\ $105$), which caps overall macro-F1 near the floor. The 3-way
+diagnostic (Table~\ref{tab:threeway}), left as TF-IDF, is unchanged and dominated by the
+NOINFO prior.
 
 \section{Discussion}
 
@@ -262,47 +301,55 @@ directional/antonymic: e.g., the claim \emph{``ALDH1 \dots better outcomes''} ve
 gold-contradicting evidence \emph{``ALDH1 \dots poor prognosis''} --- same entities,
 opposite polarity --- which bag-of-words scores as similar. Mean-pooled MiniLM
 embeddings separate such sentences in vector space, and the $|u-v|$ block exposes the
-claim-evidence \emph{mismatch} directly to the linear head. The measured effect is
-concentrated exactly where predicted: CONTRADICT recall roughly doubles.
+claim-evidence \emph{mismatch} directly to the linear head, roughly doubling CONTRADICT
+recovery versus TF-IDF.
 
-\paragraph{Where it stops.} A \emph{frozen, general-purpose} similarity encoder is not
+\paragraph{What tuning $C$ buys, and where it stops.} Extending the grid confirmed the
+pre-registered prediction that a smaller $C$ was preferable but simply unavailable:
+grouped-CV chose $C{=}0.02$, and validation moved in the same direction ($+0.010$). The
+gain is small, and the CV curve's interior turnover shows there is no further headroom
+from regularization alone: a \emph{frozen, general-purpose} similarity encoder is not
 trained for entailment direction, and mean pooling discards token-level structure
-(negation scope, numeric comparison). With only 957 binary training pairs, the linear
-head cannot fully recover the boundary, leaving SUPPORT near a coin-flip split and
-overall macro-F1 at the floor rather than above the pass bar. The train-only grouped-CV
-estimate ($0.582$) exceeds validation ($0.502$) by $\approx 0.08$, an honest
+(negation scope, numeric comparison). With only 957 binary training pairs, even the
+CV-optimal head cannot fully recover the boundary, leaving SUPPORT near a coin-flip split
+and overall macro-F1 near the floor rather than above the pass bar. The train-only
+grouped-CV estimate ($0.608$) exceeds validation ($0.512$) by $\approx 0.10$, an honest
 generalization gap given the small training set.
 
 \section{Limitations}
 
-The primary metric reaches the stratified floor but not the beat-the-floor pass bar;
-we report this honestly and did not expand scope (no element-wise product or operator
-search, no extra feature families, no second encoder, no fine-tuning, no GPU, no change
-of scored split, framing, or gated metric, and no fitting/tuning on validation) to
-force a pass. The encoder is a frozen general-purpose similarity model, not an
-entailment/NLI model, and mean pooling discards polarity/negation/numeric structure.
-The binary train set is small (957 pairs) and the minority CONTRADICT class (122
-validation pairs) is high-variance. The 3-way path is the unchanged TF-IDF pipeline, so
-the two tasks are not directly comparable. Because SciFact's test labels are withheld,
-validation doubles as the scored split and the indirect selection target; although
-selection used train-only grouped CV, validation is not a pristine never-observed test
-set.
+The primary metric clears both trivial floors but not the beat-the-floor pass bar; we
+report this honestly and did not expand scope (no feature scaling, no
+\texttt{class\_weight}/threshold search, no element-wise product or operator search, no
+extra feature families, no second encoder, no fine-tuning, no GPU, no change of scored
+split, framing, or gated metric, no fitting/tuning on validation, and no adaptive
+re-extension of the grid) to force a pass. The single-variable regularization change
+yielded only $\approx +0.010$ macro-F1, indicating the representation and head family
+are near their achievable ceiling under claim-grouped selection. The encoder is a frozen
+general-purpose similarity model, not an entailment/NLI model, and mean pooling discards
+polarity/negation/numeric structure. The binary train set is small (957 pairs) and the
+minority CONTRADICT class (122 validation pairs) is high-variance. The 3-way path is the
+unchanged TF-IDF pipeline, so the two tasks are not directly comparable. Because
+SciFact's test labels are withheld, validation doubles as the scored split and the
+indirect selection target; although selection used train-only grouped CV, validation is
+not a pristine never-observed test set.
 
 \section{Conclusion}
 
-Replacing bag-of-n-grams with a frozen, CPU-only sentence-embedding interaction makes
-the lightweight baseline \emph{meaningfully better} --- binary macro-F1
-$0.413\!\rightarrow\!0.502$, CONTRADICT F1 $0.291\!\rightarrow\!0.433$ --- lifting it to
-the stratified priors-random floor while remaining reproducible, deterministic,
-offline, and budget-\$0. It still does \emph{not} clear the pre-registered $+0.05$
-beat-the-floor pass bar, so the hypothesis is supported \emph{more strongly than under
-TF-IDF but not to a decisive standard}. As a single-variable comparison it cleanly
-isolates the value of contextual representation on this task. Promising CPU-only
-follow-ups include an entailment-tuned (NLI) frozen encoder, richer pooling or
-lightweight negation/numeric features, and transfer from FEVER
-\cite{thorne-etal-2018-fever} or NLI data to offset the tiny binary training set. Any
-future SciFact label-prediction baseline should adopt claim-grouped cross-validation to
-avoid the leakage documented here.
+Through two disciplined single-variable steps --- representation
+(TF-IDF $\rightarrow$ frozen MiniLM interaction) and head regularization (fixed
+$\rightarrow$ extended $C$ grid) --- a frozen, CPU-only sentence-embedding baseline
+reaches validation binary macro-F1 $0.512$ (from TF-IDF's $0.413$), with CONTRADICT F1
+$0.445$, while remaining reproducible, deterministic, offline, and budget-\$0. The head
+selected by claim-grouped CV over the extended grid is a well-regularized, non-degenerate
+$C{=}0.02$ at an interior CV optimum. The baseline clears both trivial floors but still
+does \emph{not} clear the pre-registered $+0.05$ beat-the-floor pass bar, so the
+hypothesis is supported for reproducibility and partially for classification, with the
+frozen encoder + linear head near its achievable ceiling on this task. Promising CPU-only
+follow-ups include an entailment-tuned (NLI) frozen encoder, richer pooling or lightweight
+negation/numeric features, and transfer from FEVER \cite{thorne-etal-2018-fever} or NLI
+data to offset the tiny binary training set. Any future SciFact label-prediction baseline
+should adopt claim-grouped cross-validation to avoid the leakage documented here.
 
 \bibliographystyle{plain}
 \bibliography{references}

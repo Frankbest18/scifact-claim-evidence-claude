@@ -14,7 +14,7 @@
   "single_threaded": true,
   "entrypoint": "code/run_experiment.py",
   "reproduce_cmd": "OMP_NUM_THREADS=1 python code/run_experiment.py",
-  "wall_clock_seconds": 222.41,
+  "wall_clock_seconds": 214.31,
   "n_train_binary": 957,
   "n_val_binary": 338,
   "n_train_threeway": 8358,

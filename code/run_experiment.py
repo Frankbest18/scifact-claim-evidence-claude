@@ -73,6 +73,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
+    confusion_matrix,
     f1_score,
     precision_recall_fscore_support,
 )
@@ -108,8 +109,11 @@ ENCODER_ID = "sentence-transformers/all-MiniLM-L6-v2"
 ENCODE_MAX_LEN = 256          # claim/evidence are single sentences; 256 tokens is ample
 ENCODE_BATCH = 32             # fixed batch size -> deterministic batching across runs
 # Bounded regularization grid for the linear head (ONLY thing selected; representation
-# and encoder are fixed).
-BINARY_C_GRID = (0.1, 0.5, 1.0, 5.0)
+# and encoder are fixed). Pre-registered FIXED downward extension below the prior winner
+# 0.1 (idea I55): the parent grouped-CV macro-F1 rose monotonically as C shrank
+# (0.582/0.508/0.486/0.449, winner at the 0.1 boundary), so the optimum may lie below 0.1.
+# No adaptive re-extension within this attempt; the unchanged grouped-CV rule selects C.
+BINARY_C_GRID = (0.01, 0.02, 0.05, 0.1, 0.5, 1.0, 5.0)
 
 # Lazily-initialized encoder state (torch module, tokenizer, model).
 _ENC = {}
@@ -527,6 +531,17 @@ def main() -> int:
         c = per_class_bin[lab]
         print(f"    {lab:<11} P={c['precision']:.3f} R={c['recall']:.3f} F1={c['f1']:.3f}")
 
+    # Degeneracy diagnostic (idea I55): confusion matrix of the CV-selected head on
+    # validation. A near-constant / collapsed small-C head is visible here (one predicted
+    # column empty, or predictions dominated by a single label) rather than silently
+    # accepted. Rows = gold, cols = predicted, in BINARY_LABELS order.
+    cm_bin = confusion_matrix(val_y_bin, val_pred_bin, labels=BINARY_LABELS).tolist()
+    pred_counts_bin = dict(Counter(val_pred_bin))
+    is_constant_pred = len(set(val_pred_bin)) == 1
+    print(f"  confusion (rows gold {BINARY_LABELS}, cols pred): {cm_bin}")
+    print(f"  predicted-label counts: {pred_counts_bin}"
+          f"{'  [WARNING: constant/degenerate predictor]' if is_constant_pred else ''}")
+
     # ---- Model selection: 3-WAY (train-only grouped CV, lean grid) ----
     print("\n=== 3-way model selection (stratified GROUP 5-fold CV on TRAIN only) ===")
     best_all, all_records = select_model(tr_rows_all, tr_y_all, tr_g_all, THREEWAY_LABELS,
@@ -564,6 +579,15 @@ def main() -> int:
             "per_class": {
                 "SUPPORT": per_class_bin["SUPPORT"],
                 "CONTRADICT": per_class_bin["CONTRADICT"],
+            },
+            # Provenance-only degeneracy diagnostic (idea I55): confusion matrix and
+            # predicted-label counts of the CV-selected head on validation. Rows = gold,
+            # cols = predicted, ordered by BINARY_LABELS. Not read/gated by the scorer.
+            "confusion_matrix": {
+                "labels_order": list(BINARY_LABELS),
+                "rows_gold_cols_pred": cm_bin,
+                "predicted_label_counts": pred_counts_bin,
+                "is_constant_predictor": is_constant_pred,
             },
         },
         "threeway": {
